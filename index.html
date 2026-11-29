@@ -156,6 +156,16 @@
     }
     .sosmed-pill:hover { background: var(--soft); border-color: var(--primary); }
 
+    .ojol-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; text-decoration: none;
+      border: 1px solid transparent; transition: 0.15s;
+    }
+    .ojol-gofood { background: #e8f8ee; border-color: #b7e4c7; color: #00880c; }
+    .ojol-grabfood { background: #eafaf1; border-color: #a9dfbf; color: #00b14f; }
+    .ojol-shopeefood { background: #fff1eb; border-color: #f8c4b4; color: #ee4d2d; }
+
     /* Guide Styles */
     .guide-chapter {
       background: #fff;
@@ -380,7 +390,7 @@
         <div class="row between" style="margin-bottom:4px;">
           <div>
             <h2 class="page-title" style="margin-bottom:2px;">Selamat Datang di Studio Bakery 👋</h2>
-            <p class="page-sub" style="margin-bottom:14px;">Kelola foto produk, katalog online terpisah dengan keranjang &amp; ongkir WhatsApp, serta proposal bisnis dalam satu aplikasi.</p>
+            <p class="page-sub" style="margin-bottom:14px;">Kelola foto produk, katalog online terpisah dengan keranjang &amp; ongkir WhatsApp, link ojek online, serta proposal bisnis dalam satu aplikasi.</p>
           </div>
           <button class="btn btn-soft btn-sm" style="margin-bottom:14px;" onclick="switchTab('guide')">📘 Baca Panduan &amp; Download PDF</button>
         </div>
@@ -419,7 +429,7 @@
       <!-- TAB: PROFIL BRAND -->
       <section id="tab-brand" class="hidden">
         <h2 class="page-title">Profil Brand &amp; Identitas Toko</h2>
-        <p class="page-sub">Data ini otomatis tampil di cover katalog, tombol konsultasi WhatsApp, akun sosmed katalog online, dan kop proposal.</p>
+        <p class="page-sub">Data ini otomatis tampil di cover katalog, tombol konsultasi WhatsApp, akun sosmed, link GoFood/GrabFood/ShopeeFood, dan kop proposal.</p>
 
         <div class="card">
           <div class="grid-2">
@@ -457,11 +467,59 @@
                 <input type="text" id="brandWa" placeholder="6281234567890" />
                 <div style="font-size:11px;color:var(--muted);margin-top:3px;">Otomatis terhubung ke tombol Konsultasi WA &amp; Checkout di katalog online.</div>
               </div>
+              <div class="form-group">
+                <label>Alamat Toko / Area Pengiriman</label>
+                <input type="text" id="brandAddr" placeholder="Jl. Melati No. 12, Makassar — Pengiriman Instant" />
+              </div>
+              <div class="form-group">
+                <label>Aturan Pemesanan / Pre-Order (Tampil di Penutup Katalog)</label>
+                <textarea id="brandPo" placeholder="Pemesanan minimal H-2. 100% Halal &amp; Tanpa Pengawet."></textarea>
+              </div>
             </div>
 
             <div>
+              <!-- LINK OJEK ONLINE (GOFOOD, GRABFOOD, SHOPEEFOOD) -->
+              <div class="form-group" style="background:#f3fbf6;border:1px solid #c7e8d4;padding:12px;border-radius:12px;">
+                <label style="margin-bottom:4px;color:#1c6b3d;">🛵 Pesan via Ojek Online (Opsional Tampil di Katalog)</label>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Tempel link toko dari aplikasi GoBiz / GrabMerchant / Shopee Partner, lalu centang yang ingin ditampilkan di katalog online.</div>
+
+                <!-- GoFood -->
+                <div style="margin-bottom:9px;">
+                  <div class="row between" style="margin-bottom:3px;">
+                    <span style="font-size:12px;font-weight:700;color:#00880c;">🟢 GoFood</span>
+                    <label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;font-weight:600;cursor:pointer;">
+                      <input type="checkbox" id="brandShowGofood" /> Tampilkan di Katalog
+                    </label>
+                  </div>
+                  <input type="url" id="brandGofood" placeholder="https://gofood.link/a/..." />
+                </div>
+
+                <!-- GrabFood -->
+                <div style="margin-bottom:9px;">
+                  <div class="row between" style="margin-bottom:3px;">
+                    <span style="font-size:12px;font-weight:700;color:#00b14f;">🟢 GrabFood</span>
+                    <label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;font-weight:600;cursor:pointer;">
+                      <input type="checkbox" id="brandShowGrabfood" /> Tampilkan di Katalog
+                    </label>
+                  </div>
+                  <input type="url" id="brandGrabfood" placeholder="https://food.grab.com/id/id/restaurant/..." />
+                </div>
+
+                <!-- ShopeeFood -->
+                <div>
+                  <div class="row between" style="margin-bottom:3px;">
+                    <span style="font-size:12px;font-weight:700;color:#ee4d2d;">🟠 ShopeeFood</span>
+                    <label style="display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;font-weight:600;cursor:pointer;">
+                      <input type="checkbox" id="brandShowShopeefood" /> Tampilkan di Katalog
+                    </label>
+                  </div>
+                  <input type="url" id="brandShopeefood" placeholder="https://shopee.co.id/universal-link/now-food/..." />
+                </div>
+              </div>
+
+              <!-- AKUN MEDIA SOSIAL -->
               <div class="form-group" style="background:var(--soft);padding:12px;border-radius:12px;">
-                <label style="margin-bottom:6px;">📱 Akun Media Sosial (Opsional Tampil di Katalog Online)</label>
+                <label style="margin-bottom:4px;">📱 Akun Media Sosial (Opsional Tampil di Katalog Online)</label>
                 <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Isi username (misal <code>@dapurmanis</code>) atau link profil, lalu centang yang ingin ditampilkan di katalog online.</div>
 
                 <!-- Instagram -->
@@ -496,15 +554,6 @@
                   </div>
                   <input type="text" id="brandTt" placeholder="@dapurmanis.id atau https://tiktok.com/@..." />
                 </div>
-              </div>
-
-              <div class="form-group">
-                <label>Alamat Toko / Area Pengiriman</label>
-                <input type="text" id="brandAddr" placeholder="Jl. Melati No. 12, Makassar — Pengiriman Instant" />
-              </div>
-              <div class="form-group">
-                <label>Aturan Pemesanan / Pre-Order (Tampil di Penutup Katalog)</label>
-                <textarea id="brandPo" placeholder="Pemesanan minimal H-2. 100% Halal &amp; Tanpa Pengawet."></textarea>
               </div>
             </div>
           </div>
@@ -659,7 +708,7 @@
         </div>
 
         <div class="form-group">
-          <input type="text" id="guideSearch" placeholder="🔍 Cari topik panduan (contoh: API Key, Supabase, Ongkir, iPhone, Backup)..." oninput="renderGuide()" />
+          <input type="text" id="guideSearch" placeholder="🔍 Cari topik panduan (contoh: GoFood, API Key, Supabase, Ongkir, iPhone)..." oninput="renderGuide()" />
         </div>
 
         <div class="chip-bar" id="guideFilterBar"></div>
@@ -963,15 +1012,15 @@
         id: 'bab2',
         short: '2. Brand & Produk',
         badge: 'BAB 2',
-        title: 'Mengatur Profil Brand, Sosmed, Kategori & Bank Produk',
-        summary: 'Lengkapi identitas toko satu kali agar otomatis muncul di cover katalog, tombol konsultasi WhatsApp, akun sosmed katalog, dan kop proposal.',
+        title: 'Mengatur Profil Brand, GoFood/GrabFood/ShopeeFood, Sosmed & Bank Produk',
+        summary: 'Lengkapi identitas toko satu kali agar otomatis muncul di cover katalog, tombol konsultasi WhatsApp, link ojek online, akun sosmed, dan kop proposal.',
         steps: [
-          '<strong>Profil Brand & Sosmed:</strong> Masuk ke menu <strong>🎨 Profil Brand</strong>. Upload logo toko, isi Nama Toko, Tagline, Warna Tema, Nomor WhatsApp Admin (format <strong>628...</strong>), serta akun <strong>Instagram, Facebook, dan TikTok</strong> (centang <em>Tampilkan di Katalog</em> untuk akun yang ingin ditampilkan), lalu klik <strong>💾 Simpan Profil Brand</strong>.',
+          '<strong>Profil Brand, Ojek Online & Sosmed:</strong> Masuk ke menu <strong>🎨 Profil Brand</strong>. Upload logo toko, isi Nama Toko, Tagline, Warna Tema, Nomor WhatsApp Admin (format <strong>628...</strong>), link toko <strong>GoFood, GrabFood, ShopeeFood</strong>, serta akun <strong>Instagram, Facebook, TikTok</strong> (centang <em>Tampilkan di Katalog</em> untuk yang ingin ditampilkan), lalu klik <strong>💾 Simpan Profil Brand</strong>.',
           '<strong>Kelola Kategori:</strong> Masuk ke menu <strong>🧁 Bank Produk</strong> → klik tombol <strong>🏷️ Kelola Kategori</strong> untuk menambah kategori baru (misal: <em>Dessert Box, Kue Kering, Minuman</em>), mengubah nama, atau menghapus kategori.',
           '<strong>Tambah Produk & Kompresi WebP:</strong> Klik <strong>+ Tambah Produk</strong>, pilih foto dari galeri HP (otomatis dipotong 1:1 dan dikompres ke format WebP hemat kuota). Kamu juga bisa menambahkan filter warna makanan dan watermark nama toko.',
           '<strong>Deskripsi Otomatis:</strong> Isi Nama Produk dan Harga, lalu gunakan tombol <strong>📝 Template Instan</strong> (offline) atau <strong>✨ Bantu Tulis AI</strong> untuk membuat deskripsi kue yang menggugah selera.'
         ],
-        tip: 'Nomor WhatsApp admin yang diisi di Profil Brand otomatis menjadi tombol Konsultasi WhatsApp langsung di bagian atas dan bawah katalog online sehingga calon pembeli bisa bertanya sebelum memilih produk.'
+        tip: 'Nomor WhatsApp admin dan tombol GoFood / GrabFood / ShopeeFood yang dicentang otomatis tampil di bagian atas dan bawah katalog online sehingga pelanggan bisa langsung memilih cara pemesanan favoritnya.'
       },
       {
         id: 'bab3',
@@ -986,7 +1035,7 @@
           '<strong>Aktifkan Keranjang & Ongkir:</strong> Centang fitur keranjang belanja dan atur tarif ongkir <strong>🏍️ Antar Motor</strong> serta <strong>🚗 Antar Mobil</strong> (tarif per kilometer & ongkir minimal).',
           '<strong>Publikasikan & Cetak PDF:</strong> Klik <strong>💾 Simpan Katalog</strong>, lalu klik tombol hijau <strong>🚀 Publikasikan Link</strong> untuk mendapatkan link online siap sebar. Kamu juga bisa klik <strong>📄 PDF A4</strong> untuk mencetak buku menu PDF.'
         ],
-        tip: 'Setiap kali kamu menambah produk baru, mengubah harga, atau mengubah pilihan sosmed di Profil Brand, klik kembali tombol Update Link pada katalog agar tampilan online pelanggan ikut terbarui.'
+        tip: 'Setiap kali kamu menambah produk baru, mengubah harga, atau mengubah pilihan GoFood/GrabFood/ShopeeFood & sosmed di Profil Brand, klik kembali tombol Update Link pada katalog agar tampilan online pelanggan ikut terbarui.'
       },
       {
         id: 'bab4',
@@ -1057,6 +1106,12 @@
         logo: './icon-192.png',
         color: '#c26d3a',
         whatsapp: '6281234567890',
+        gofoodUrl: '',
+        showGofood: false,
+        grabfoodUrl: '',
+        showGrabfood: false,
+        shopeefoodUrl: '',
+        showShopeefood: false,
         instagram: '@dapurmanis.artisan',
         showInstagram: true,
         facebook: '',
@@ -1168,6 +1223,13 @@
       return val;
     }
 
+    function buildDeliveryUrl(rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      return 'https://' + val;
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1177,6 +1239,9 @@
         const mergedBrand = {
           ...DEFAULT_STATE.brand,
           ...parsedBrand,
+          showGofood: typeof parsedBrand.showGofood === 'boolean' ? parsedBrand.showGofood : !!parsedBrand.gofoodUrl,
+          showGrabfood: typeof parsedBrand.showGrabfood === 'boolean' ? parsedBrand.showGrabfood : !!parsedBrand.grabfoodUrl,
+          showShopeefood: typeof parsedBrand.showShopeefood === 'boolean' ? parsedBrand.showShopeefood : !!parsedBrand.shopeefoodUrl,
           showInstagram: typeof parsedBrand.showInstagram === 'boolean' ? parsedBrand.showInstagram : !!parsedBrand.instagram,
           showFacebook: typeof parsedBrand.showFacebook === 'boolean' ? parsedBrand.showFacebook : !!parsedBrand.facebook,
           showTiktok: typeof parsedBrand.showTiktok === 'boolean' ? parsedBrand.showTiktok : !!parsedBrand.tiktok
@@ -1459,6 +1524,15 @@
       document.getElementById('brandColor').value = state.brand.color || '#c26d3a';
       document.getElementById('brandWa').value = state.brand.whatsapp || '';
 
+      document.getElementById('brandGofood').value = state.brand.gofoodUrl || '';
+      document.getElementById('brandShowGofood').checked = !!state.brand.showGofood;
+
+      document.getElementById('brandGrabfood').value = state.brand.grabfoodUrl || '';
+      document.getElementById('brandShowGrabfood').checked = !!state.brand.showGrabfood;
+
+      document.getElementById('brandShopeefood').value = state.brand.shopeefoodUrl || '';
+      document.getElementById('brandShowShopeefood').checked = !!state.brand.showShopeefood;
+
       document.getElementById('brandIg').value = state.brand.instagram || '';
       document.getElementById('brandShowIg').checked = !!state.brand.showInstagram;
 
@@ -1502,6 +1576,15 @@
       state.brand.color = document.getElementById('brandColor').value;
       state.brand.whatsapp = document.getElementById('brandWa').value.replace(/\D/g, '');
 
+      state.brand.gofoodUrl = document.getElementById('brandGofood').value.trim();
+      state.brand.showGofood = document.getElementById('brandShowGofood').checked;
+
+      state.brand.grabfoodUrl = document.getElementById('brandGrabfood').value.trim();
+      state.brand.showGrabfood = document.getElementById('brandShowGrabfood').checked;
+
+      state.brand.shopeefoodUrl = document.getElementById('brandShopeefood').value.trim();
+      state.brand.showShopeefood = document.getElementById('brandShowShopeefood').checked;
+
       state.brand.instagram = document.getElementById('brandIg').value.trim();
       state.brand.showInstagram = document.getElementById('brandShowIg').checked;
 
@@ -1514,7 +1597,7 @@
       state.brand.address = document.getElementById('brandAddr').value.trim();
       state.brand.poNotes = document.getElementById('brandPo').value.trim();
       saveState();
-      toast('Profil Brand & Sosmed berhasil disimpan!');
+      toast('Profil Brand, Ojek Online & Sosmed berhasil disimpan!');
     }
 
     // =========================================================================
@@ -1950,7 +2033,7 @@
     }
 
     // =========================================================================
-    // PREVIEW KATALOG DI DALAM APLIKASI (PER KATEGORI + LAYOUT + ONGKIR + SOSMED)
+    // PREVIEW KATALOG DI DALAM APLIKASI (PER KATEGORI + LAYOUT + ONGKIR + OJOL + SOSMED)
     // =========================================================================
     function openCatalogPreview(id) {
       currentPreviewCatId = id;
@@ -1982,6 +2065,17 @@
       const waConsultUrl = `https://wa.me/${wa}?text=${encodeURIComponent('Halo ' + state.brand.name + ', saya ingin konsultasi / tanya seputar menu di ' + cat.title + '.')}`;
       const layout = cat.layout || 'grid2';
 
+      const ojolLinks = [];
+      if (state.brand.showGofood && state.brand.gofoodUrl) {
+        ojolLinks.push(`<a class="ojol-pill ojol-gofood" href="${esc(buildDeliveryUrl(state.brand.gofoodUrl))}" target="_blank" rel="noopener">🛵 GoFood</a>`);
+      }
+      if (state.brand.showGrabfood && state.brand.grabfoodUrl) {
+        ojolLinks.push(`<a class="ojol-pill ojol-grabfood" href="${esc(buildDeliveryUrl(state.brand.grabfoodUrl))}" target="_blank" rel="noopener">🛵 GrabFood</a>`);
+      }
+      if (state.brand.showShopeefood && state.brand.shopeefoodUrl) {
+        ojolLinks.push(`<a class="ojol-pill ojol-shopeefood" href="${esc(buildDeliveryUrl(state.brand.shopeefoodUrl))}" target="_blank" rel="noopener">🛵 ShopeeFood</a>`);
+      }
+
       const sosmedLinks = [];
       if (state.brand.showInstagram && state.brand.instagram) {
         sosmedLinks.push(`<a class="sosmed-pill" href="${esc(buildSocialUrl('instagram', state.brand.instagram))}" target="_blank" rel="noopener">📸 Instagram</a>`);
@@ -2001,6 +2095,7 @@
           <div class="row" style="justify-content:center;gap:8px;">
             <a class="btn btn-success btn-sm" href="${waConsultUrl}" target="_blank" rel="noopener">💬 Konsultasi Admin via WhatsApp</a>
           </div>
+          ${ojolLinks.length ? `<div class="row" style="justify-content:center;gap:6px;margin-top:8px;">${ojolLinks.join('')}</div>` : ''}
           ${sosmedLinks.length ? `<div class="row" style="justify-content:center;gap:6px;margin-top:8px;">${sosmedLinks.join('')}</div>` : ''}
         </div>
         <div class="chip-bar">

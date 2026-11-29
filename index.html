@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Cake &amp; Bakery Preneur — Studio Katalog &amp; Proposal</title>
 
   <!-- PWA Android & General -->
@@ -134,8 +134,9 @@
     }
 
     /* Preview Katalog Layouts */
-    .cat-layout-large { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .cat-layout-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cat-layout-large { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .cat-layout-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    #previewCatContent, .pdf-page { overflow-wrap: anywhere; }
     .cat-layout-list { display: flex; flex-direction: column; gap: 10px; }
     .prod-list-row {
       display: flex; gap: 10px; background: #fff; border: 1px solid var(--border);
@@ -308,7 +309,7 @@
         border: 1px solid #e2d6ca; border-radius: 10px; padding: 10px;
         break-inside: avoid; page-break-inside: avoid;
       }
-      .pdf-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+      .pdf-card img { display: block; width: 100%; height: 150px; object-fit: contain; background: #faf6f0; border-radius: 8px; }
       .pdf-grid-6 .pdf-card img { height: 105px; }
       .guide-print-card {
         border: 1px solid #e2d6ca;
@@ -420,7 +421,7 @@
           </div>
           <div class="card">
             <h3>📘 Buku Panduan &amp; Tutorial</h3>
-            <p style="font-size:13px;color:var(--muted);">Pelajari cara mendapatkan Gemini API Key gratis, menghubungkan Supabase &amp; unduh versi PDF.</p>
+            <p style="font-size:13px;color:var(--muted);">Pelajari cara membuat katalog, mencetak proposal, dan mencadangkan data.</p>
             <button class="btn btn-primary btn-sm" onclick="switchTab('guide')">Buka Panduan</button>
           </div>
         </div>
@@ -609,7 +610,7 @@
       <!-- TAB: CLOUD & AI -->
       <section id="tab-settings" class="hidden">
         <h2 class="page-title">Asisten AI &amp; Cloud</h2>
-        <p class="page-sub">Aktifkan kuota AI bonus langsung 1-klik di perangkat ini, atau gunakan Gemini API Key milikmu sendiri.</p>
+        <p class="page-sub">Produk, katalog lokal, dan proposal bisa dibuat tanpa akun atau API key. Asisten AI dan Supabase bersifat opsional.</p>
 
         <div class="grid-2">
           <!-- AI AUTO-KLAIM & BYOK -->
@@ -617,29 +618,29 @@
             <h3>✨ Pengaturan Asisten AI (Gemini)</h3>
 
             <div style="padding:14px;background:var(--soft);border-radius:12px;margin-bottom:14px;">
-              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">🎁 Kuota AI Bonus (100x Klik)</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">🎁 Kuota AI Bonus</div>
               <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
-                Otomatis terhubung ke server AI tanpa perlu setting. Berlaku 1x aktivasi per perangkat.
+                Aktivasi bonus dan sisa kredit mengikuti respons server. Butuh internet.
               </p>
 
               <button id="btnKlaimAI" class="btn btn-primary btn-block" onclick="klaimKuotaAI()">
-                ⚡ Aktifkan Kuota AI Bonus (100 Kredit)
+                ⚡ Aktifkan Kuota AI Bonus
               </button>
 
               <div id="infoLisensiAktif" style="display:none;margin-top:8px;padding:10px 12px;background:#f3fbf6;border:1px solid #b7e4c7;border-radius:10px;">
                 <div style="font-size:12px;color:#1c6b3d;font-weight:700;">Status: Aktif ✅</div>
-                <div style="font-size:13.5px;margin:3px 0;">Kode Perangkat: <strong id="tampilKodeLisensi">-</strong></div>
+                <div style="font-size:13.5px;margin:3px 0;">Kode Lisensi: <strong id="tampilKodeLisensi">-</strong></div>
                 <div style="font-size:13.5px;">Sisa Kuota AI: <strong id="tampilSisaKredit" style="color:var(--primary);">-</strong> klik</div>
               </div>
             </div>
 
             <div style="padding:14px;background:#f8f9fa;border:1px solid #e6e6e6;border-radius:12px;">
               <div class="row between" style="margin-bottom:4px;">
-                <div style="font-weight:700;font-size:13.5px;">🔑 Atau Pakai Gemini API Key Sendiri (Gratis)</div>
+                <div style="font-weight:700;font-size:13.5px;">🔑 Gunakan Gemini API Key Sendiri (Opsional)</div>
                 <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="openGuideChapter('bab5')">Lihat Cara Dapat</button>
               </div>
               <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
-                Jika kuota bonus habis, masukkan API Key gratis dari Google AI Studio. Jika diisi, aplikasi otomatis memakai API Key pribadimu.
+                Jika diisi, Studio memakai API key pribadimu. Batas penggunaan dan biaya mengikuti paket Google yang kamu pilih.
               </p>
               <div class="form-group" style="margin-bottom:8px;">
                 <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
@@ -660,7 +661,7 @@
                 <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="openGuideChapter('bab6')">Panduan Login</button>
               </div>
               <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
-                Hubungkan database Supabase pribadimu untuk sinkronisasi cloud &amp; anti-pause otomatis.
+                Simpan konfigurasi Supabase dan minta pendaftaran Auto-Ping ke server. Produk, katalog, dan proposal tetap tersimpan di browser.
               </p>
               <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="loginSupabaseOAuth()">⚡ Hubungkan Supabase Otomatis (1-Klik)</button>
 
@@ -671,12 +672,11 @@
                 <input type="url" id="sbUrlInput" placeholder="https://xxxx.supabase.co" />
               </div>
               <div class="form-group">
-                <label>Supabase Anon Key</label>
+                <label>Supabase Anon Public Key</label>
                 <input type="password" id="sbKeyInput" placeholder="eyJhbGciOi..." />
               </div>
               <div class="row">
                 <button class="btn btn-outline btn-sm" onclick="saveSupabaseManual()">Simpan &amp; Auto-Ping</button>
-                <button class="btn btn-soft btn-sm" onclick="copySqlSetup()">📋 Salin Script SQL</button>
               </div>
             </div>
 
@@ -700,10 +700,11 @@
         <div class="install-banner" style="background:linear-gradient(135deg, #2d2018, #5c3a24);">
           <div>
             <h4>📘 Buku Panduan Penggunaan Studio Bakery</h4>
-            <p>Panduan lengkap mulai dari install di HP, katalog online, cara dapat Gemini API Key gratis, hingga koneksi Supabase.</p>
+            <p>Cara pasang Studio, mengelola katalog dan proposal, memakai layanan online, dan memindahkan data.</p>
           </div>
           <div class="row">
-            <button class="btn btn-outline btn-sm" style="color:#2d2018;background:#fff;" onclick="printGuidePDF()">📄 Download / Cetak Panduan PDF</button>
+            <a class="btn btn-outline btn-sm" href="./Panduan%20Penggunaan%20Cake%20%26%20Bakery%20Preneur%20Studio.pdf" download>Unduh PDF Panduan</a>
+            <button class="btn btn-outline btn-sm" style="color:#2d2018;background:#fff;" onclick="printGuidePDF()">Cetak Panduan</button>
           </div>
         </div>
 
@@ -974,9 +975,23 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="modalRestore">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+      <div class="modal-head">
+        <h3 id="restoreTitle">Pulihkan data dari JSON</h3>
+        <button class="close-x" aria-label="Tutup" onclick="closeModal('modalRestore')">&times;</button>
+      </div>
+      <p>File ini akan mengganti profil toko, produk, katalog, dan proposal di browser ini. Unduh cadangan data saat ini sebelum melanjutkan.</p>
+      <div class="row">
+        <button class="btn btn-outline" onclick="backupBeforeRestore()">Unduh Cadangan Sebelum Pulihkan</button>
+        <button class="btn btn-primary" id="confirmRestore" disabled onclick="restoreBackup()">Pulihkan Data</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PRINT AREA FOR PDF A4 -->
   <div id="print-area"></div>
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
 
   <script>
     // =========================================================================
@@ -994,6 +1009,11 @@
       mobilMin: 25000
     };
 
+    const PUBLIC_BRAND_LINKS = [
+      ['showGofood', 'gofoodUrl'], ['showGrabfood', 'grabfoodUrl'], ['showShopeefood', 'shopeefoodUrl'],
+      ['showInstagram', 'instagram'], ['showFacebook', 'facebook'], ['showTiktok', 'tiktok']
+    ];
+
     const GUIDE_CHAPTERS = [
       {
         id: 'bab1',
@@ -1004,7 +1024,7 @@
         steps: [
           '<strong>Pengguna Android (Google Chrome):</strong> Buka alamat aplikasi di Google Chrome, lalu ketuk tombol <em>Install Sekarang</em> pada banner atas (atau ketuk ikon titik tiga <strong>⋮</strong> di kanan atas → pilih <strong>Install aplikasi / Tambahkan ke Layar Utama</strong>).',
           '<strong>Pengguna iPhone / iPad (Safari):</strong> Buka alamat aplikasi menggunakan browser <strong>Safari</strong>. Ketuk ikon <strong>Bagikan (Share)</strong> berbentuk kotak berpanah ke atas di bagian bawah layar → gulir ke bawah → pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> → ketuk <strong>Tambah</strong>.',
-          '<strong>Penggunaan Offline:</strong> Setelah terpasang, seluruh data produk, katalog, dan proposal tersimpan otomatis di memori HP sehingga tetap dapat dibuka dan diedit saat sinyal lemah.'
+          '<strong>Penggunaan Offline:</strong> Buka Studio sekali saat online agar aset siap. Data di browser bisa dibuka dan diedit secara offline. Publikasi katalog, WhatsApp, AI, dan Supabase memerlukan internet.'
         ],
         tip: 'Untuk pengguna iPhone, pastikan menggunakan browser Safari (bukan browser bawaan WhatsApp/Instagram) agar tombol Tambah ke Layar Utama muncul.'
       },
@@ -1030,12 +1050,12 @@
         summary: 'Bagikan link katalog eksklusif dengan nama tokomu sendiri, bebas dari tampilan dashboard aplikasi.',
         steps: [
           'Masuk ke menu <strong>📖 Multi-Katalog</strong> → klik <strong>+ Buat Katalog Baru</strong> (atau ikon pensil <strong>✏️</strong> pada katalog yang sudah ada).',
-          '<strong>Atur Link Singkat Toko:</strong> Pada kolom <em>Alamat Link Singkat Katalog Online</em>, ketik nama tokomu (misal: <code>dapur-mama-rina</code>) sehingga menghasilkan link bersih <code>https://katalog.amndigitalsolution.my.id/dapur-mama-rina</code>.',
+          '<strong>Atur Link Singkat Toko:</strong> Pada kolom <em>Alamat Link Singkat Katalog Online</em>, ketik nama tokomu (misal: <code>dapur-mama-rina</code>) agar server dapat menerbitkan link seperti <code>https://katalog.amndigitalsolution.my.id/dapur-mama-rina</code>.',
           '<strong>Pilih Tampilan Hemat Scroll:</strong> Pilih <em>2 Menu per Baris (Grid Rapi)</em> atau <em>Baris Kompak (List)</em> jika produkmu banyak agar pelanggan tidak perlu menggulir terlalu jauh, atau <em>1 Menu Besar</em> untuk foto menonjol. Semua produk tetap dikelompokkan rapi per kategori.',
           '<strong>Aktifkan Keranjang & Ongkir:</strong> Centang fitur keranjang belanja dan atur tarif ongkir <strong>🏍️ Antar Motor</strong> serta <strong>🚗 Antar Mobil</strong> (tarif per kilometer & ongkir minimal).',
-          '<strong>Publikasikan & Cetak PDF:</strong> Klik <strong>💾 Simpan Katalog</strong>, lalu klik tombol hijau <strong>🚀 Publikasikan Link</strong> untuk mendapatkan link online siap sebar. Kamu juga bisa klik <strong>📄 PDF A4</strong> untuk mencetak buku menu PDF.'
+          '<strong>Publikasikan & Cetak PDF:</strong> Klik <strong>💾 Simpan Katalog</strong>, lalu klik tombol hijau <strong>🚀 Publikasikan Link</strong> saat terhubung ke internet. Bagikan link setelah server mengonfirmasi publikasi. Kamu juga bisa klik <strong>📄 PDF A4</strong> untuk mencetak buku menu PDF.'
         ],
-        tip: 'Setiap kali kamu menambah produk baru, mengubah harga, atau mengubah pilihan GoFood/GrabFood/ShopeeFood & sosmed di Profil Brand, klik kembali tombol Update Link pada katalog agar tampilan online pelanggan ikut terbarui.'
+        tip: 'Untuk snack box, masukkan isi paket dalam deskripsi. Buat produk terpisah untuk setiap pilihan paket dengan harga berbeda. Klik Update Link setelah perubahan jika ingin memperbarui katalog online.'
       },
       {
         id: 'bab4',
@@ -1056,33 +1076,29 @@
         id: 'bab5',
         short: '5. AI & API Key',
         badge: 'BAB 5',
-        title: 'Mengaktifkan Kuota AI Bonus & Cara Mendapatkan Gemini API Key Sendiri (Gratis)',
-        summary: 'Panduan menggunakan 100 kredit AI bawaan maupun membuat API Key Google Gemini pribadi tanpa biaya langganan.',
+        title: 'Akses Asisten AI dan Gemini API Key Pribadi',
+        summary: 'Asisten AI bersifat opsional untuk menyiapkan draf deskripsi atau proposal.',
         steps: [
-          '<strong>Cara 1 — Kuota AI Bonus (100x Klik):</strong> Buka menu <strong>☁️ Cloud & AI</strong> → klik tombol <strong>⚡ Aktifkan Kuota AI Bonus (100 Kredit)</strong>. Sistem langsung memberikan kode aktivasi khusus perangkatmu.',
-          '<strong>Cara 2 — Membuat Gemini API Key Sendiri (Gratis Selamanya):</strong> Jika kuota bonus habis, buka situs resmi Google AI Studio di <strong>aistudio.google.com</strong> menggunakan akun Gmail biasa.',
-          'Pada halaman Google AI Studio, klik menu <strong>Get API key</strong> (di panel kiri atau atas) → klik tombol <strong>Create API key</strong> → pilih project (atau klik <em>Create API key in new project</em>).',
-          'Salin kode kunci yang muncul (diawali dengan huruf <strong>AIzaSy...</strong>).',
-          'Kembali ke aplikasi Bakery Studio → menu <strong>☁️ Cloud & AI</strong> → tempelkan kode tersebut ke kolom <em>Gemini API Key Sendiri</em> → klik <strong>💾 Simpan API Key</strong>. Aplikasi otomatis beralih menggunakan kunci pribadimu.'
+          '<strong>Kuota bonus:</strong> Buka <strong>Cloud & AI</strong> dan klik <strong>Aktifkan Kuota AI Bonus</strong>. Aktivasi dan jumlah kredit mengikuti respons server.',
+          '<strong>API key pribadi:</strong> Jika sudah memiliki kunci dari Google AI Studio, masukkan di <strong>Cloud & AI</strong> dan klik <strong>Simpan API Key</strong>. Studio akan memakai kunci itu sampai kamu menghapusnya.',
+          'Periksa batas penggunaan dan biaya di Google AI Studio. Baca dan sesuaikan draf AI sebelum membagikannya.'
         ],
-        tip: 'Jaga kerahasiaan Gemini API Key milikmu dan jangan dibagikan ke grup publik agar kuota harian gratismu tidak dipakai orang lain.',
+        tip: 'Jangan kirim API key lewat chat. Deskripsi dan proposal tetap dapat dibuat dengan template bawaan.',
         actionType: 'ai'
       },
       {
         id: 'bab6',
-        short: '6. Supabase Cloud',
+        short: '6. Supabase',
         badge: 'BAB 6',
-        title: 'Cara Membuat Akun & Menghubungkan Cloud Supabase (1-Klik & Manual)',
-        summary: 'Hubungkan database Supabase pribadimu agar data tersimpan di cloud dan terjaga aktif otomatis.',
+        title: 'Konfigurasi Supabase dan Auto-Ping (Opsional)',
+        summary: 'Fitur ini menyimpan pengaturan proyek dan dapat meminta pendaftaran Auto-Ping. Untuk pindah perangkat gunakan Backup JSON.',
         steps: [
-          '<strong>Buat Akun & Project Supabase:</strong> Buka <strong>supabase.com</strong> → klik <strong>Start your project</strong> dan login menggunakan akun GitHub atau Google.',
-          'Klik <strong>+ New project</strong> → isi nama project (misal: <code>bakery-db</code>), buat password database, pilih region <strong>Southeast Asia (Singapore)</strong>, lalu klik <strong>Create new project</strong> dan tunggu 1–2 menit hingga status project <em>Healthy</em>.',
-          '<strong>Hubungkan Otomatis (1-Klik):</strong> Buka aplikasi Bakery Studio → masuk ke menu <strong>☁️ Cloud & AI</strong> → klik tombol <strong>⚡ Hubungkan Supabase Otomatis (1-Klik)</strong> → pilih organisasimu → klik <strong>Authorize</strong>. URL Project dan Anon Key akan terisi otomatis sekaligus mengaktifkan fitur <em>Auto-Ping</em> anti-pause.',
-          '<strong>Cara Manual (Alternatif):</strong> Di dashboard project Supabase, buka <strong>Project Settings → API</strong>, salin <em>Project URL</em> dan <em>anon public key</em>, tempelkan ke kolom manual di aplikasi, lalu klik <strong>Simpan & Auto-Ping</strong>.',
-          '<strong>Siapkan Tabel Database (Opsional untuk Sinkronisasi):</strong> Klik tombol <strong>📋 Salin Script SQL</strong> di aplikasi, buka menu <strong>SQL Editor</strong> di dashboard Supabase → <em>New query</em> → tempel script tersebut dan klik <strong>Run</strong>.'
+          'Jika sudah memiliki proyek Supabase, buka <strong>Cloud & AI</strong> dan gunakan opsi hubungkan otomatis bila tersedia.',
+          'Untuk konfigurasi manual, masukkan <strong>Project URL</strong> dan <strong>anon public key</strong>, lalu klik <strong>Simpan & Auto-Ping</strong>. Gunakan kunci publik proyek.',
+          'Studio akan memberi tahu apakah server menerima pendaftaran. Penyimpanan data Studio tetap menggunakan browser perangkatmu.'
         ],
-        tip: 'Fitur Auto-Ping menjaga project Supabase gratismu tetap aktif secara berkala sehingga database tidak otomatis terhenti (paused).',
-        actionType: 'sql'
+        tip: 'Profil, bank produk, katalog lokal, dan proposal bisa digunakan tanpa akun Supabase.',
+        actionType: 'supabase'
       },
       {
         id: 'bab7',
@@ -1092,8 +1108,8 @@
         summary: 'Amankan seluruh katalog, foto produk, dan proposal saat berganti HP atau membersihkan browser.',
         steps: [
           '<strong>Export Backup:</strong> Buka menu <strong>☁️ Cloud & AI</strong> → pada kotak <em>Backup & Pindah Perangkat</em>, klik tombol <strong>⬇️ Export Backup JSON</strong>. File cadangan berformat <code>.json</code> akan otomatis terunduh ke perangkatmu.',
-          'Simpan file backup tersebut di Google Drive pribadi, WhatsApp (kirim ke nomor sendiri), atau folder komputer.',
-          '<strong>Restore / Pindah HP:</strong> Buka aplikasi di HP baru → masuk ke menu <strong>☁️ Cloud & AI</strong> → klik <strong>⬆️ Import JSON</strong> → pilih file <code>.json</code> sebelumnya. Seluruh profil brand, produk, katalog, dan proposal akan langsung pulih seketika.'
+          'Simpan file cadangan di tempat pribadi. File dapat memuat penawaran dan kontak toko, tetapi kunci akses tidak ikut diekspor.',
+          '<strong>Restore / Pindah HP:</strong> Buka aplikasi di HP baru → masuk ke menu <strong>☁️ Cloud & AI</strong> → klik <strong>⬆️ Import JSON</strong> → pilih file <code>.json</code> sebelumnya. Unduh cadangan sebelum memulihkan, lalu klik <strong>Pulihkan Data</strong> dan konfirmasi penggantian data. Pengaturan akses di browser tujuan tetap dipakai.'
         ],
         tip: 'Lakukan Export Backup JSON secara berkala (misalnya seminggu sekali) setelah menambahkan banyak foto produk baru.'
       }
@@ -1179,6 +1195,14 @@
       }
     };
 
+    let storedState = null;
+    let storageReadable = true;
+    let savePending = false;
+    let pendingRestore = null;
+    let restoreSnapshot = null;
+    let draftBrandLogo = null;
+    let previewBuyerName = '';
+    let previewBuyerNote = '';
     let state = loadState();
     let activeCatFilter = 'Semua';
     let activeGuideFilter = 'Semua';
@@ -1232,10 +1256,14 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(saved);
-        const parsedBrand = parsed.brand || {};
+        storedState = localStorage.getItem(STORAGE_KEY);
+        storageReadable = true;
+        if (storedState === null) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(storedState);
+        if (!isRecord(parsed) || !isRecord(parsed.brand) || !Array.isArray(parsed.products)) {
+          throw new Error('Format penyimpanan');
+        }
+        const parsedBrand = parsed.brand;
         const mergedBrand = {
           ...DEFAULT_STATE.brand,
           ...parsedBrand,
@@ -1246,7 +1274,7 @@
           showFacebook: typeof parsedBrand.showFacebook === 'boolean' ? parsedBrand.showFacebook : !!parsedBrand.facebook,
           showTiktok: typeof parsedBrand.showTiktok === 'boolean' ? parsedBrand.showTiktok : !!parsedBrand.tiktok
         };
-        const mergedCatalogs = (parsed.catalogs || DEFAULT_STATE.catalogs).map(c => ({
+        const mergedCatalogs = (parsed.catalogs || []).map(c => ({
           slug: '',
           layout: 'grid2',
           perPage: 4,
@@ -1258,6 +1286,9 @@
         return {
           ...DEFAULT_STATE,
           ...parsed,
+          categories: parsed.categories || DEFAULT_STATE.categories,
+          products: parsed.products || [],
+          proposals: parsed.proposals || [],
           brand: mergedBrand,
           catalogs: mergedCatalogs,
           settings: {
@@ -1267,14 +1298,64 @@
           }
         };
       } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        storageReadable = false;
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    async function saveState() {
+      if (savePending) {
+        toast('Penyimpanan sedang berlangsung. Coba lagi setelah selesai.');
+        return false;
+      }
+
+      if (!storageReadable) {
+        state = loadState();
+        toast('Data lama di browser tidak dapat dibaca. Studio membiarkan data itu utuh.', 7500);
+        return false;
+      }
+
+      savePending = true;
+      const expected = storedState;
+      let next;
+      let saved;
+      try {
+        next = JSON.stringify(state);
+        if (!navigator.locks) throw new Error('LockUnavailable');
+        // Keep the comparison and write in one lock shared by all Studio tabs.
+        saved = await navigator.locks.request(STORAGE_KEY, () => {
+          if (localStorage.getItem(STORAGE_KEY) !== expected) return false;
+          localStorage.setItem(STORAGE_KEY, next);
+          return true;
+        });
+      } catch (error) {
+        state = loadState();
+        if (error.name === 'QuotaExceededError') {
+          toast('Penyimpanan browser penuh. Data lama aman. Cadangkan data lalu kurangi jumlah atau ukuran foto.', 7500);
+        } else {
+          toast('Data gagal disimpan. Gunakan Chrome atau Safari terbaru dan pastikan penyimpanan browser diizinkan.', 7500);
+        }
+        return false;
+      } finally {
+        savePending = false;
+      }
+
+      if (!saved) {
+        state = loadState();
+        draftBrandLogo = null;
+        document.querySelectorAll('.modal-backdrop.open').forEach(modal => closeModal(modal.id));
+        activeCatFilter = 'Semua';
+        applyTheme();
+        renderAll();
+        toast('Data sudah berubah di tab lain. Perubahan dari tab ini belum disimpan. Buka ulang formulir dan ulangi edit.', 7500);
+        return false;
+      }
+
+      storedState = next;
+      state = JSON.parse(next);
       applyTheme();
       renderAll();
+      return true;
     }
 
     function applyTheme() {
@@ -1285,12 +1366,12 @@
       document.getElementById('mobLogo').src = state.brand.logo || './icon-192.png';
     }
 
-    function toast(msg) {
+    function toast(msg, duration = 3000) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, duration);
     }
 
     function formatRp(n) {
@@ -1345,9 +1426,13 @@
 
     async function triggerNativeInstall() {
       if (!deferredPrompt) return openInstallGuide();
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') toast('Aplikasi berhasil dipasang!');
+      try {
+        await deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') toast('Permintaan pemasangan diterima.');
+      } catch {
+        openInstallGuide();
+      }
       deferredPrompt = null;
       document.getElementById('btnNativeInstall').style.display = 'none';
       document.getElementById('modalNativeInstallBtn').style.display = 'none';
@@ -1384,7 +1469,7 @@
         { done: state.brand.name !== 'Dapur Manis Artisan', label: '1. Lengkapi Profil Brand, Sosmed & Nomor WhatsApp Toko', tab: 'brand' },
         { done: state.products.length >= 1, label: '2. Upload Foto Produk Manual (Auto WebP)', tab: 'products' },
         { done: state.catalogs.some(c => !!c.publishedUrl), label: '3. Publikasikan Link Katalog Online Nama Tokomu', tab: 'catalogs' },
-        { done: !!(state.settings.licenseKey || state.settings.geminiKey), label: '4. Aktifkan Kuota AI Bonus 100 Kredit (1-Klik)', tab: 'settings' }
+        { done: !!(state.settings.licenseKey || state.settings.geminiKey), label: '4. Atur akses AI jika diperlukan', tab: 'settings' }
       ];
       document.getElementById('onboardingList').innerHTML = steps.map(s => `
         <div class="check-item ${s.done ? 'done' : ''}">
@@ -1432,11 +1517,10 @@
               <button class="btn btn-outline btn-sm" onclick="switchTab('settings')">⚙️ Masukkan API Key di Cloud &amp; AI</button>
             </div>
           `;
-        } else if (ch.actionType === 'sql') {
+        } else if (ch.actionType === 'supabase') {
           extraActions = `
             <div class="row" style="margin-top:10px;">
               <a class="btn btn-primary btn-sm" href="https://supabase.com/dashboard" target="_blank" rel="noopener">🔗 Buka Dashboard Supabase</a>
-              <button class="btn btn-outline btn-sm" onclick="copySqlSetup()">📋 Salin Script SQL Tabel</button>
               <button class="btn btn-soft btn-sm" onclick="switchTab('settings')">⚡ Hubungkan 1-Klik</button>
             </div>
           `;
@@ -1466,11 +1550,11 @@
 
       let html = `
         <div class="pdf-page pdf-cover">
-          <img src="${state.brand.logo}" style="width:96px;height:96px;border-radius:18px;object-fit:cover;margin-bottom:16px;" />
+          <img src="${esc(state.brand.logo)}" style="width:96px;height:96px;border-radius:18px;object-fit:cover;margin-bottom:16px;" />
           <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#766458;">Cake &amp; Bakery Preneur Studio</div>
           <h1 style="font-size:30px;color:var(--primary);margin:10px 0;">Buku Panduan Penggunaan Aplikasi</h1>
           <p style="font-size:15px;color:#555;max-width:460px;line-height:1.6;">
-            Panduan lengkap instalasi Android &amp; iPhone, pengelolaan katalog online terpisah, tarif ongkir Motor &amp; Mobil, cara mendapatkan Gemini API Key gratis, hingga koneksi Cloud Supabase.
+            Panduan memasang Studio, mengelola katalog dan proposal, mengatur ongkir, serta mencadangkan data.
           </p>
           <div style="margin-top:36px;padding:14px 24px;background:#fff;border:1px solid #e2d6ca;border-radius:12px;font-size:13px;color:#555;">
             <strong>Studio Utama:</strong> bakestudio.amndigitalsolution.my.id<br/>
@@ -1511,14 +1595,14 @@
 
       document.getElementById('print-area').innerHTML = html;
       toast('Menyiapkan PDF Panduan — pilih "Simpan sebagai PDF"...');
-      setTimeout(() => window.print(), 250);
+      printArea();
     }
 
     // =========================================================================
     // BRAND PROFILE
     // =========================================================================
     function renderBrandForm() {
-      document.getElementById('brandLogoPreview').src = state.brand.logo || './icon-192.png';
+      document.getElementById('brandLogoPreview').src = draftBrandLogo || state.brand.logo || './icon-192.png';
       document.getElementById('brandName').value = state.brand.name || '';
       document.getElementById('brandTagline').value = state.brand.tagline || '';
       document.getElementById('brandColor').value = state.brand.color || '#c26d3a';
@@ -1561,16 +1645,19 @@
           const ctx = canvas.getContext('2d');
           const min = Math.min(img.width, img.height);
           ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, size, size);
-          state.brand.logo = canvas.toDataURL('image/webp', 0.85);
-          document.getElementById('brandLogoPreview').src = state.brand.logo;
+          if (ev.target.files[0] !== file) return;
+          draftBrandLogo = canvas.toDataURL('image/webp', 0.85);
+          document.getElementById('brandLogoPreview').src = draftBrandLogo;
           toast('Logo siap disimpan!');
         };
+        img.onerror = () => toast('File gambar tidak dapat dibuka. Pilih foto JPG, PNG, atau WebP.');
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function saveBrand() {
+    async function saveBrand() {
+      if (draftBrandLogo) state.brand.logo = draftBrandLogo;
       state.brand.name = document.getElementById('brandName').value.trim() || 'Toko Kue Saya';
       state.brand.tagline = document.getElementById('brandTagline').value.trim();
       state.brand.color = document.getElementById('brandColor').value;
@@ -1596,7 +1683,8 @@
 
       state.brand.address = document.getElementById('brandAddr').value.trim();
       state.brand.poNotes = document.getElementById('brandPo').value.trim();
-      saveState();
+      if (!await saveState()) return;
+      draftBrandLogo = null;
       toast('Profil Brand, Ojek Online & Sosmed berhasil disimpan!');
     }
 
@@ -1621,34 +1709,35 @@
       `).join('');
     }
 
-    function addCategory() {
+    async function addCategory() {
       const input = document.getElementById('newCatInput');
       const val = input.value.trim();
       if (!val) return toast('Masukkan nama kategori.');
-      if (state.categories.includes(val)) return toast('Kategori sudah ada.');
+      if (state.categories.includes(val) || val === 'Semua') return toast('Pilih nama kategori yang berbeda.');
       state.categories.push(val);
+      if (!await saveState()) return;
       input.value = '';
-      saveState();
       renderCatManager();
       populateCategorySelect();
       toast('Kategori "' + val + '" ditambahkan!');
     }
 
-    function renameCategory(idx) {
+    async function renameCategory(idx) {
       const oldName = state.categories[idx];
       const newName = prompt('Ubah nama kategori:', oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       const clean = newName.trim();
+      if (state.categories.includes(clean) || clean === 'Semua') return toast('Pilih nama kategori yang berbeda.');
       state.categories[idx] = clean;
       state.products.forEach(p => { if (p.category === oldName) p.category = clean; });
       if (activeCatFilter === oldName) activeCatFilter = clean;
-      saveState();
+      if (!await saveState()) return;
       renderCatManager();
       populateCategorySelect();
       toast('Kategori diubah ke "' + clean + '"');
     }
 
-    function deleteCategory(idx) {
+    async function deleteCategory(idx) {
       if (state.categories.length <= 1) return toast('Minimal harus ada 1 kategori.');
       const target = state.categories[idx];
       if (!confirm('Hapus kategori "' + target + '"?')) return;
@@ -1656,7 +1745,7 @@
       const fallback = state.categories[0];
       state.products.forEach(p => { if (p.category === target) p.category = fallback; });
       if (activeCatFilter === target) activeCatFilter = 'Semua';
-      saveState();
+      if (!await saveState()) return;
       renderCatManager();
       populateCategorySelect();
       toast('Kategori dihapus.');
@@ -1672,7 +1761,7 @@
       const bar = document.getElementById('catFilterBar');
       const cats = ['Semua', ...state.categories];
       bar.innerHTML = cats.map(c => `
-        <button class="chip ${activeCatFilter === c ? 'active' : ''}" onclick="activeCatFilter='${esc(c)}';renderProducts();">${esc(c)}</button>
+        <button class="chip ${activeCatFilter === c ? 'active' : ''}" onclick="activeCatFilter=${esc(JSON.stringify(c))};renderProducts();">${esc(c)}</button>
       `).join('');
 
       const q = (document.getElementById('prodSearch').value || '').toLowerCase();
@@ -1690,15 +1779,15 @@
 
       grid.innerHTML = filtered.map(p => `
         <div class="prod-card">
-          <div class="prod-img-wrap"><img src="${p.image || './icon-512.png'}" alt="${esc(p.name)}" /></div>
+          <div class="prod-img-wrap"><img src="${esc(p.image || './icon-512.png')}" alt="${esc(p.name)}" /></div>
           <div class="prod-body">
             <div><span class="badge">${esc(p.category)}</span></div>
             <div class="prod-title">${esc(p.name)}</div>
             <div class="prod-price">${formatRp(p.price)}</div>
             <p class="prod-desc">${esc(p.desc)}</p>
             <div class="row">
-              <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openProductModal('${p.id}')">✏️ Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
+              <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openProductModal(${esc(JSON.stringify(p.id))})">✏️ Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct(${esc(JSON.stringify(p.id))})">🗑️</button>
             </div>
           </div>
         </div>
@@ -1744,9 +1833,11 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
+          if (ev.target.files[0] !== file) return;
           rawUploadImg = { img, origKB };
           reprocessProductImage();
         };
+        img.onerror = () => toast('File gambar tidak dapat dibuka. Pilih foto JPG, PNG, atau WebP.');
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
@@ -1807,10 +1898,10 @@
       }
     }
 
-    function saveProduct() {
+    async function saveProduct() {
       const name = document.getElementById('prodName').value.trim();
       const price = Number(document.getElementById('prodPrice').value);
-      if (!name || !price) return toast('Nama produk dan harga wajib diisi.');
+      if (!name || !Number.isFinite(price) || price <= 0) return toast('Isi nama produk dan harga lebih dari Rp 0.');
 
       const id = document.getElementById('editProdId').value || ('p' + Date.now());
       const obj = {
@@ -1826,16 +1917,16 @@
       if (idx >= 0) state.products[idx] = obj;
       else state.products.unshift(obj);
 
-      saveState();
+      if (!await saveState()) return;
       closeModal('modalProduct');
       toast('Produk berhasil disimpan!');
     }
 
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
       if (!confirm('Hapus produk ini?')) return;
       state.products = state.products.filter(p => p.id !== id);
       state.catalogs.forEach(c => { c.productIds = c.productIds.filter(pid => pid !== id); });
-      saveState();
+      if (!await saveState()) return;
       toast('Produk dihapus.');
     }
 
@@ -1863,19 +1954,19 @@
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">
             ${esc(c.subtitle || '-')} • <strong>${c.productIds.length} produk</strong> • ${layoutLabel(c.layout)} ${c.shipping?.enabled ? '• 🚚 Ongkir Aktif' : ''}
           </p>
-          ${c.publishedUrl ? `
+          ${publishedCatalogUrl(c.publishedUrl) ? `
             <div style="background:#f3fbf6;border:1px solid #c7e8d4;padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:12px;">
               <div style="color:#1c6b3d;font-weight:700;">Link Katalog Online Aktif:</div>
-              <a href="${esc(c.publishedUrl)}" target="_blank" style="color:var(--primary);word-break:break-all;font-weight:600;">${esc(c.publishedUrl)}</a>
+              <a href="${esc(publishedCatalogUrl(c.publishedUrl))}" target="_blank" rel="noopener" style="color:var(--primary);word-break:break-all;font-weight:600;">${esc(c.publishedUrl)}</a>
             </div>
           ` : ''}
           <div class="row">
-            <button class="btn btn-success btn-sm" onclick="publishCatalogOnline('${c.id}')">🚀 ${c.publishedUrl ? 'Update Link' : 'Publikasikan Link'}</button>
-            ${c.publishedUrl ? `<button class="btn btn-outline btn-sm" onclick="copyPublishedUrl('${c.id}')">🔗 Salin Link</button>` : ''}
-            <button class="btn btn-primary btn-sm" onclick="openCatalogPreview('${c.id}')">👁️ Preview</button>
-            <button class="btn btn-soft btn-sm" onclick="printCatalogPDF('${c.id}')">📄 PDF A4</button>
-            <button class="btn btn-outline btn-sm" onclick="openCatalogModal('${c.id}')">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteCatalog('${c.id}')">🗑️</button>
+            <button class="btn btn-success btn-sm" onclick="publishCatalogOnline(${esc(JSON.stringify(c.id))}, this)">🚀 ${c.publishedUrl ? 'Update Link' : 'Publikasikan Link'}</button>
+            ${publishedCatalogUrl(c.publishedUrl) ? `<button class="btn btn-outline btn-sm" onclick="copyPublishedUrl(${esc(JSON.stringify(c.id))})">🔗 Salin Link</button>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="openCatalogPreview(${esc(JSON.stringify(c.id))})">👁️ Preview</button>
+            <button class="btn btn-soft btn-sm" onclick="printCatalogPDF(${esc(JSON.stringify(c.id))})">📄 PDF A4</button>
+            <button class="btn btn-outline btn-sm" onclick="openCatalogModal(${esc(JSON.stringify(c.id))})">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCatalog(${esc(JSON.stringify(c.id))})">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -1917,7 +2008,7 @@
       const selectedIds = existing ? existing.productIds : state.products.map(p => p.id);
       picker.innerHTML = state.products.map(p => `
         <label style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border);margin:0;font-weight:500;">
-          <input type="checkbox" class="cat-prod-cb" value="${p.id}" ${selectedIds.includes(p.id) ? 'checked' : ''} />
+          <input type="checkbox" class="cat-prod-cb" value="${esc(p.id)}" ${selectedIds.includes(p.id) ? 'checked' : ''} />
           <span><strong>[${esc(p.category)}]</strong> ${esc(p.name)} — ${formatRp(p.price)}</span>
         </label>
       `).join('') || '<div style="font-size:12px;color:var(--muted);">Belum ada produk di Bank Produk.</div>';
@@ -1925,7 +2016,7 @@
       openModal('modalCatalog');
     }
 
-    function saveCatalog() {
+    async function saveCatalog() {
       const title = document.getElementById('catTitle').value.trim();
       if (!title) return toast('Judul katalog wajib diisi.');
       const productIds = Array.from(document.querySelectorAll('.cat-prod-cb:checked')).map(cb => cb.value);
@@ -1945,12 +2036,12 @@
         enableCart: document.getElementById('catEnableCart').checked,
         shipping: {
           enabled: document.getElementById('catEnableShipping').checked,
-          motorPerKm: Number(document.getElementById('shipMotorPerKm').value) || 0,
-          motorMin: Number(document.getElementById('shipMotorMin').value) || 0,
-          mobilPerKm: Number(document.getElementById('shipMobilPerKm').value) || 0,
-          mobilMin: Number(document.getElementById('shipMobilMin').value) || 0
+          motorPerKm: Math.max(0, Number(document.getElementById('shipMotorPerKm').value) || 0),
+          motorMin: Math.max(0, Number(document.getElementById('shipMotorMin').value) || 0),
+          mobilPerKm: Math.max(0, Number(document.getElementById('shipMobilPerKm').value) || 0),
+          mobilMin: Math.max(0, Number(document.getElementById('shipMobilMin').value) || 0)
         },
-        publishedUrl: prev?.publishedUrl || '',
+        publishedUrl: prev?.slug === rawSlug ? prev.publishedUrl || '' : '',
         productIds
       };
 
@@ -1958,19 +2049,19 @@
       if (idx >= 0) state.catalogs[idx] = obj;
       else state.catalogs.unshift(obj);
 
-      saveState();
+      if (!await saveState()) return;
       closeModal('modalCatalog');
       toast('Katalog disimpan! Klik "Publikasikan Link" untuk online.');
     }
 
-    function deleteCatalog(id) {
+    async function deleteCatalog(id) {
       if (!confirm('Hapus katalog ini?')) return;
       state.catalogs = state.catalogs.filter(c => c.id !== id);
-      saveState();
+      if (!await saveState()) return;
       toast('Katalog dihapus.');
     }
 
-    async function publishCatalogOnline(id) {
+    async function publishCatalogOnline(id, button) {
       const cat = state.catalogs.find(x => x.id === id);
       if (!cat) return;
 
@@ -1984,21 +2075,34 @@
         .filter(Boolean);
 
       if (!items.length) return toast('Katalog belum memiliki produk.');
+      if (state.catalogs.some(other => other.id !== id &&
+          (other.slug === slug || publishedCatalogUrl(other.publishedUrl) === CATALOG_BASE_URL + '/' + slug))) {
+        return toast('Nama link ini sudah digunakan oleh katalog lain di perangkat ini.');
+      }
+      if (!confirm('Publikasikan katalog ini? Foto, produk terpilih, kontak, dan alamat di Profil Brand akan terlihat oleh siapa pun yang punya link.')) return;
 
+      button.disabled = true;
       toast('Sedang mempublikasikan katalog online...');
 
       try {
+        const brand = readFields(state.brand, DEFAULT_STATE.brand);
+        brand.logo = safeImage(brand.logo, DEFAULT_STATE.brand.logo);
+        for (const [enabled, field] of PUBLIC_BRAND_LINKS) {
+          if (!brand[enabled]) brand[field] = '';
+        }
         const payload = {
-          brand: state.brand,
-          categories: state.categories,
+          brand,
+          categories: [...new Set(items.map(item => item.category))],
           catalog: {
             title: cat.title,
             subtitle: cat.subtitle,
             layout: cat.layout || 'grid2',
             enableCart: !!cat.enableCart,
-            shipping: { ...DEFAULT_SHIPPING, ...(cat.shipping || {}) }
+            shipping: readFields(cat.shipping || {}, DEFAULT_SHIPPING)
           },
-          products: items
+          products: items.map(({ id, name, price, category, desc, image }) => ({
+            id, name, price, category, desc, image: safeImage(image, './icon-512.png')
+          }))
         };
 
         const res = await fetch(`${DEFAULT_WORKER_URL}/catalog/publish`, {
@@ -2010,26 +2114,40 @@
             payload
           })
         });
+        if (res.status === 413) return toast('Katalog terlalu besar. Kurangi jumlah atau ukuran foto dan coba lagi.');
+        if (res.status === 429) return toast('Batas publikasi tercapai. Coba lagi nanti.');
         const data = await res.json();
-
-        if (!res.ok) {
-          return toast(data.error || 'Gagal mempublikasikan katalog.');
+        if (!res.ok) return toast(data.error || 'Gagal mempublikasikan katalog.');
+        const url = publishedCatalogUrl(data.url);
+        if (data.slug !== slug || !url || new URL(url).pathname.replace(/\/$/, '') !== '/' + slug) {
+          return toast('Server tidak mengembalikan link katalog yang valid.');
         }
 
-        cat.slug = data.slug;
-        cat.publishedUrl = data.url;
-        saveState();
-        navigator.clipboard.writeText(data.url).catch(() => {});
-        toast('Katalog online aktif & link berhasil disalin!');
-      } catch (err) {
-        toast('Gagal terhubung ke server. Periksa koneksi internetmu.');
+        const current = state.catalogs.find(item => item.id === id);
+        if (!current || (current.slug && current.slug !== slug)) {
+          return toast('Katalog berubah selama publikasi. Periksa hasilnya di ' + url, 7500);
+        }
+        current.slug = slug;
+        current.publishedUrl = url;
+        if (!await saveState()) {
+          return toast('Server menerbitkan katalog, tetapi link belum tersimpan di browser. Link: ' + url, 7500);
+        }
+        toast('Katalog online aktif. Gunakan Salin Link untuk membagikannya.');
+      } catch {
+        toast('Gagal terhubung ke server katalog. Periksa koneksi dan coba lagi.');
+      } finally {
+        button.disabled = false;
       }
     }
 
     function copyPublishedUrl(id) {
       const cat = state.catalogs.find(x => x.id === id);
-      if (!cat || !cat.publishedUrl) return;
-      navigator.clipboard.writeText(cat.publishedUrl).then(() => toast('Link katalog disalin!'));
+      const url = publishedCatalogUrl(cat?.publishedUrl);
+      if (!url) return;
+      navigator.clipboard.writeText(url).then(
+        () => toast('Link katalog disalin!'),
+        () => toast('Tidak bisa menyalin otomatis. Salin langsung dari link katalog.')
+      );
     }
 
     // =========================================================================
@@ -2041,6 +2159,8 @@
       previewCatFilter = 'Semua';
       previewShipMethod = 'pickup';
       previewShipKm = 0;
+      previewBuyerName = '';
+      previewBuyerNote = '';
       renderCatalogPreviewBody();
       openModal('modalCatalogPreview');
     }
@@ -2061,7 +2181,7 @@
 
       const allItems = cat.productIds.map(pid => state.products.find(p => p.id === pid)).filter(Boolean);
       const presentCats = [...new Set(allItems.map(p => p.category))];
-      const wa = (state.brand.whatsapp || '6281234567890').replace(/\D/g, '') || '6281234567890';
+      const wa = state.brand.whatsapp.replace(/\D/g, '');
       const waConsultUrl = `https://wa.me/${wa}?text=${encodeURIComponent('Halo ' + state.brand.name + ', saya ingin konsultasi / tanya seputar menu di ' + cat.title + '.')}`;
       const layout = cat.layout || 'grid2';
 
@@ -2089,18 +2209,19 @@
 
       let html = `
         <div style="text-align:center;padding:16px;background:var(--soft);border-radius:14px;margin-bottom:14px;">
-          <img src="${state.brand.logo}" style="width:60px;height:60px;border-radius:14px;object-fit:cover;margin-bottom:6px;" />
+          <img src="${esc(state.brand.logo)}" style="width:60px;height:60px;border-radius:14px;object-fit:cover;margin-bottom:6px;" />
           <h2 style="margin:0;color:var(--primary);font-size:20px;">${esc(state.brand.name)}</h2>
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">${esc(cat.subtitle || state.brand.tagline)}</div>
           <div class="row" style="justify-content:center;gap:8px;">
-            <a class="btn btn-success btn-sm" href="${waConsultUrl}" target="_blank" rel="noopener">💬 Konsultasi Admin via WhatsApp</a>
+            ${wa ? `<a class="btn btn-success btn-sm" href="${esc(waConsultUrl)}" target="_blank" rel="noopener">💬 Konsultasi Admin via WhatsApp</a>` : ''}
+            ${state.brand.address ? `<span style="font-size:12px;color:var(--muted);">${esc(state.brand.address)}</span>` : ''}
           </div>
           ${ojolLinks.length ? `<div class="row" style="justify-content:center;gap:6px;margin-top:8px;">${ojolLinks.join('')}</div>` : ''}
           ${sosmedLinks.length ? `<div class="row" style="justify-content:center;gap:6px;margin-top:8px;">${sosmedLinks.join('')}</div>` : ''}
         </div>
         <div class="chip-bar">
           <button class="chip ${previewCatFilter === 'Semua' ? 'active' : ''}" onclick="previewCatFilter='Semua';renderCatalogPreviewBody();">Semua</button>
-          ${presentCats.map(c => `<button class="chip ${previewCatFilter === c ? 'active' : ''}" onclick="previewCatFilter='${esc(c)}';renderCatalogPreviewBody();">${esc(c)}</button>`).join('')}
+          ${presentCats.map(c => `<button class="chip ${previewCatFilter === c ? 'active' : ''}" onclick="previewCatFilter=${esc(JSON.stringify(c))};renderCatalogPreviewBody();">${esc(c)}</button>`).join('')}
         </div>
       `;
 
@@ -2117,14 +2238,14 @@
           const directMsg = encodeURIComponent(`Halo ${state.brand.name}, saya ingin memesan *${p.name}* (${formatRp(p.price)}).`);
           const actionBtn = cat.enableCart
             ? (qty === 0
-                ? `<button class="btn btn-primary btn-sm btn-block" onclick="updateCart('${p.id}', 1)">+ Keranjang</button>`
-                : `<div class="row between" style="width:100%;"><button class="btn btn-outline btn-sm" onclick="updateCart('${p.id}', -1)">−</button><strong>${qty}</strong><button class="btn btn-primary btn-sm" onclick="updateCart('${p.id}', 1)">+</button></div>`)
-            : `<a class="btn btn-success btn-sm btn-block" target="_blank" href="https://wa.me/${wa}?text=${directMsg}">💬 Pesan WA</a>`;
+                ? `<button class="btn btn-primary btn-sm btn-block" onclick="updateCart(${esc(JSON.stringify(p.id))}, 1)">+ Keranjang</button>`
+                : `<div class="row between" style="width:100%;"><button class="btn btn-outline btn-sm" onclick="updateCart(${esc(JSON.stringify(p.id))}, -1)">−</button><strong>${qty}</strong><button class="btn btn-primary btn-sm" onclick="updateCart(${esc(JSON.stringify(p.id))}, 1)">+</button></div>`)
+            : (wa ? `<a class="btn btn-success btn-sm btn-block" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${esc(directMsg)}">💬 Pesan WA</a>` : '');
 
           if (layout === 'list') {
             html += `
               <div class="prod-list-row">
-                <img src="${p.image}" alt="${esc(p.name)}" />
+                <img src="${esc(p.image)}" alt="${esc(p.name)}" />
                 <div style="flex:1;min-width:0;">
                   <div class="prod-title" style="margin:0;">${esc(p.name)}</div>
                   <div class="prod-price" style="margin:2px 0;">${formatRp(p.price)}</div>
@@ -2136,7 +2257,7 @@
           } else {
             html += `
               <div class="prod-card">
-                <div class="prod-img-wrap"><img src="${p.image}" alt="${esc(p.name)}" /></div>
+                <div class="prod-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" /></div>
                 <div class="prod-body">
                   <div class="prod-title">${esc(p.name)}</div>
                   <div class="prod-price">${formatRp(p.price)}</div>
@@ -2191,7 +2312,7 @@
                     ${previewShipMethod !== 'pickup' ? `
                       <div class="form-group" style="margin-bottom:0;">
                         <label style="font-size:12px;">Estimasi Jarak (Km)</label>
-                        <input type="number" min="1" step="0.5" value="${previewShipKm || ''}" placeholder="Contoh: 5" oninput="previewShipKm=Number(this.value)||0;renderCatalogPreviewBody();" />
+                        <input type="number" min="0.1" step="any" value="${previewShipKm || ''}" placeholder="Contoh: 5" oninput="updatePreviewShipping(this.value, ${subtotalRp});" />
                       </div>
                     ` : ''}
                   </div>
@@ -2199,13 +2320,13 @@
               ` : ''}
 
               <div class="grid-2">
-                <div class="form-group"><label>Nama Pemesan</label><input type="text" id="cartBuyerName" placeholder="Nama Anda" /></div>
-                <div class="form-group"><label>Alamat / Catatan Pengambilan</label><input type="text" id="cartBuyerNote" placeholder="Alamat antar atau jam ambil" /></div>
+                <div class="form-group"><label>Nama Pemesan</label><input type="text" id="cartBuyerName" placeholder="Nama Anda" value="${esc(previewBuyerName)}" oninput="previewBuyerName=this.value" /></div>
+                <div class="form-group"><label>Alamat / Catatan Pengambilan</label><input type="text" id="cartBuyerNote" placeholder="Alamat antar atau jam ambil" value="${esc(previewBuyerNote)}" oninput="previewBuyerNote=this.value" /></div>
               </div>
 
-              <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Subtotal Produk: <strong>${formatRp(subtotalRp)}</strong> • Estimasi Ongkir: <strong>${formatRp(ongkir)}</strong></div>
+              <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Subtotal Produk: <strong>${formatRp(subtotalRp)}</strong> • Estimasi Ongkir: <strong id="previewShippingFee">${formatRp(ongkir)}</strong></div>
               <div class="row between">
-                <div style="font-size:17px;font-weight:800;color:var(--primary);">Total: ${formatRp(grandTotal)}</div>
+                <div style="font-size:17px;font-weight:800;color:var(--primary);">Total: <span id="previewGrandTotal">${formatRp(grandTotal)}</span></div>
                 <button class="btn btn-success" onclick="checkoutCartWA()">💬 Kirim Pesanan ke WhatsApp</button>
               </div>
             </div>
@@ -2216,6 +2337,14 @@
       document.getElementById('previewCatContent').innerHTML = html;
     }
 
+    function updatePreviewShipping(value, subtotal) {
+      previewShipKm = Math.max(0, Number(value) || 0);
+      const cat = state.catalogs.find(x => x.id === currentPreviewCatId);
+      const fee = calcShippingFee(cat.shipping, previewShipMethod, previewShipKm);
+      document.getElementById('previewShippingFee').textContent = formatRp(fee);
+      document.getElementById('previewGrandTotal').textContent = formatRp(subtotal + fee);
+    }
+
     function updateCart(pid, delta) {
       activeCart[pid] = Math.max(0, (activeCart[pid] || 0) + delta);
       if (activeCart[pid] === 0) delete activeCart[pid];
@@ -2224,8 +2353,8 @@
 
     function checkoutCartWA() {
       const cat = state.catalogs.find(x => x.id === currentPreviewCatId);
-      const buyer = (document.getElementById('cartBuyerName')?.value || '').trim() || 'Pelanggan';
-      const note = (document.getElementById('cartBuyerNote')?.value || '').trim() || '-';
+      const buyer = previewBuyerName.trim() || 'Pelanggan';
+      const note = previewBuyerNote.trim() || '-';
       let lines = [`Halo *${state.brand.name}*, saya ingin memesan dari *${cat.title}*:`, ''];
       let subtotal = 0;
       Object.entries(activeCart).forEach(([pid, q], i) => {
@@ -2238,28 +2367,42 @@
 
       const ship = cat.shipping || DEFAULT_SHIPPING;
       const ongkir = calcShippingFee(ship, previewShipMethod, previewShipKm);
-      const methodLabel = previewShipMethod === 'motor' ? `Antar Motor (${previewShipKm || 1} km)` : previewShipMethod === 'mobil' ? `Antar Mobil (${previewShipKm || 1} km)` : 'Ambil Sendiri';
+      if (ship.enabled && previewShipMethod !== 'pickup' && previewShipKm <= 0) {
+        return toast('Isi estimasi jarak pengiriman sebelum melanjutkan.');
+      }
+      const methodLabel = {
+        motor: `Antar Motor (${previewShipKm} km)`,
+        mobil: `Antar Mobil (${previewShipKm} km)`,
+        pickup: 'Ambil Sendiri'
+      }[previewShipMethod];
 
       lines.push('', `Subtotal Produk: ${formatRp(subtotal)}`);
       if (ship.enabled) lines.push(`Pengiriman: ${methodLabel} = ${formatRp(ongkir)}`);
       lines.push(`*Total Estimasi: ${formatRp(subtotal + ongkir)}*`, `Nama: ${buyer}`, `Catatan/Alamat: ${note}`);
 
-      const wa = (state.brand.whatsapp || '6281234567890').replace(/\D/g, '') || '6281234567890';
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+      const wa = state.brand.whatsapp.replace(/\D/g, '');
+      if (!wa) return toast('Isi nomor WhatsApp toko di Profil Brand.');
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    }
+
+    async function printArea() {
+      const images = Array.from(document.querySelectorAll('#print-area img'));
+      await Promise.allSettled(images.map(image => image.decode()));
+      window.print();
     }
 
     function printCatalogPDF(id) {
       const cat = state.catalogs.find(x => x.id === id);
       if (!cat) return;
       const items = cat.productIds.map(pid => state.products.find(p => p.id === pid)).filter(Boolean);
-      const perPage = cat.perPage || 4;
+      const perPage = cat.perPage === 6 ? 6 : 4;
       const chunks = [];
       for (let i = 0; i < items.length; i += perPage) chunks.push(items.slice(i, i + perPage));
       const totalPages = chunks.length + 2;
 
       let html = `
         <div class="pdf-page pdf-cover">
-          <img src="${state.brand.logo}" style="width:110px;height:110px;border-radius:20px;object-fit:cover;margin-bottom:18px;" />
+          <img src="${esc(state.brand.logo)}" style="width:110px;height:110px;border-radius:20px;object-fit:cover;margin-bottom:18px;" />
           <div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#766458;">${esc(state.brand.name)}</div>
           <h1 style="font-size:34px;color:var(--primary);margin:10px 0;">${esc(cat.title)}</h1>
           <p style="font-size:16px;color:#555;max-width:440px;">${esc(cat.subtitle || state.brand.tagline)}</p>
@@ -2280,7 +2423,7 @@
               <div class="${perPage === 6 ? 'pdf-grid-6' : 'pdf-grid-4'}">
                 ${group.map(p => `
                   <div class="pdf-card">
-                    <img src="${p.image}" />
+                    <img src="${esc(p.image)}" />
                     <div style="font-size:11px;color:#888;margin-top:6px;">${esc(p.category)}</div>
                     <div style="font-weight:700;font-size:14px;margin:2px 0;">${esc(p.name)}</div>
                     <div style="font-weight:800;color:var(--primary);font-size:14px;margin-bottom:4px;">${formatRp(p.price)}</div>
@@ -2310,7 +2453,7 @@
       `;
 
       document.getElementById('print-area').innerHTML = html;
-      setTimeout(() => window.print(), 200);
+      printArea();
     }
 
     // =========================================================================
@@ -2327,9 +2470,9 @@
           <h3 style="margin:0 0 4px;">${esc(pr.title)}</h3>
           <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Kepada: <strong>${esc(pr.client)}</strong> • ${pr.sections.length} Bab</div>
           <div class="row">
-            <button class="btn btn-primary btn-sm" onclick="printProposalPDF('${pr.id}')">📄 Cetak PDF A4</button>
-            <button class="btn btn-outline btn-sm" onclick="openProposalModal('${pr.id}')">✏️ Edit Bab</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProposal('${pr.id}')">🗑️</button>
+            <button class="btn btn-primary btn-sm" onclick="printProposalPDF(${esc(JSON.stringify(pr.id))})">📄 Cetak PDF A4</button>
+            <button class="btn btn-outline btn-sm" onclick="openProposalModal(${esc(JSON.stringify(pr.id))})">✏️ Edit Bab</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProposal(${esc(JSON.stringify(pr.id))})">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -2421,7 +2564,7 @@
         const raw = await callAI(prompt);
         const clean = raw.replace(/```json|```/g, '').trim();
         const parsed = JSON.parse(clean);
-        if (Array.isArray(parsed) && parsed.length) {
+        if (Array.isArray(parsed) && parsed.length && parsed.every(isProposalSection)) {
           tempPropSections = parsed;
           renderPropSectionsEditor();
           toast('Bab proposal berhasil disusun AI!');
@@ -2431,7 +2574,7 @@
       }
     }
 
-    function saveProposal() {
+    async function saveProposal() {
       const title = document.getElementById('propTitle').value.trim();
       if (!title) return toast('Judul proposal wajib diisi.');
       const id = document.getElementById('editPropId').value || ('pr' + Date.now());
@@ -2445,15 +2588,15 @@
       const idx = state.proposals.findIndex(x => x.id === id);
       if (idx >= 0) state.proposals[idx] = obj;
       else state.proposals.unshift(obj);
-      saveState();
+      if (!await saveState()) return;
       closeModal('modalProposal');
       toast('Proposal disimpan!');
     }
 
-    function deleteProposal(id) {
+    async function deleteProposal(id) {
       if (!confirm('Hapus proposal ini?')) return;
       state.proposals = state.proposals.filter(x => x.id !== id);
-      saveState();
+      if (!await saveState()) return;
       toast('Proposal dihapus.');
     }
 
@@ -2477,7 +2620,7 @@
         <div class="pdf-page">
           <div>
             <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--primary);padding-bottom:12px;margin-bottom:18px;">
-              <img src="${state.brand.logo}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;" />
+              <img src="${esc(state.brand.logo)}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;" />
               <div>
                 <h2 style="margin:0;color:var(--primary);">${esc(state.brand.name)}</h2>
                 <div style="font-size:12px;color:#666;">${esc(state.brand.address)} • WA: +${esc(state.brand.whatsapp)}</div>
@@ -2502,7 +2645,7 @@
           </div>
         </div>
       `;
-      setTimeout(() => window.print(), 200);
+      printArea();
     }
 
     // =========================================================================
@@ -2523,7 +2666,7 @@
       if (state.settings.licenseKey) {
         document.getElementById('btnKlaimAI').style.display = 'none';
         document.getElementById('infoLisensiAktif').style.display = 'block';
-        document.getElementById('tampilKodeLisensi').textContent = state.settings.licenseKey;
+        document.getElementById('tampilKodeLisensi').textContent = '••••';
         document.getElementById('tampilSisaKredit').textContent =
           (state.settings.licenseCredits !== null && state.settings.licenseCredits !== undefined)
             ? state.settings.licenseCredits : '-';
@@ -2549,79 +2692,92 @@
         if (!res.ok) {
           toast(data.error || 'Gagal mengaktifkan kuota AI.');
           btn.disabled = false;
-          btn.textContent = '⚡ Aktifkan Kuota AI Bonus (100 Kredit)';
+          btn.textContent = '⚡ Aktifkan Kuota AI Bonus';
           return;
         }
 
         state.settings.workerUrl = DEFAULT_WORKER_URL;
+        if (typeof data.licenseKey !== 'string' || !data.licenseKey) throw new Error('Respons lisensi tidak valid');
         state.settings.licenseKey = data.licenseKey;
         state.settings.licenseCredits = data.credits;
-        saveState();
-        toast(data.message || 'Kuota AI Bonus 100 kredit aktif!');
+        if (!await saveState()) {
+          btn.disabled = false;
+          btn.textContent = '⚡ Aktifkan Kuota AI Bonus';
+          return;
+        }
+        toast(data.message || 'Server mengaktifkan kuota AI bonus untuk perangkat ini.');
       } catch {
         toast('Gagal terhubung ke server AI. Cek koneksi internet.');
         btn.disabled = false;
-        btn.textContent = '⚡ Aktifkan Kuota AI Bonus (100 Kredit)';
+        btn.textContent = '⚡ Aktifkan Kuota AI Bonus';
       }
     }
 
-    function saveCustomGeminiKey() {
+    async function saveCustomGeminiKey() {
       const key = document.getElementById('geminiKeyInput').value.trim();
       if (!key) return toast('Masukkan Gemini API Key terlebih dahulu.');
       state.settings.geminiKey = key;
-      saveState();
+      if (!await saveState()) return;
       toast('API Key pribadimu tersimpan!');
     }
 
-    function clearCustomGeminiKey() {
+    async function clearCustomGeminiKey() {
       state.settings.geminiKey = '';
-      saveState();
-      toast('API Key pribadi dihapus. Kembali memakai Kuota AI Bonus.');
+      if (!await saveState()) return;
+      toast('API key pribadi dihapus dari browser.');
     }
 
     function loginSupabaseOAuth() {
       window.location.href = `${DEFAULT_WORKER_URL}/auth/supabase`;
     }
 
+    function isSupabasePublicConfig(url, key) {
+      try {
+        const project = new URL(url);
+        if (project.protocol !== 'https:' || !project.hostname.endsWith('.supabase.co') ||
+            project.port || project.username || project.password || project.pathname !== '/' || project.search || project.hash) return false;
+        const parts = key.split('.');
+        return parts.length === 3 && parts.every(Boolean) &&
+          JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'anon';
+      } catch {
+        return false;
+      }
+    }
+
     async function saveSupabaseManual() {
       const sbUrl = document.getElementById('sbUrlInput').value.trim().replace(/\/$/, '');
       const sbKey = document.getElementById('sbKeyInput').value.trim();
+      if ((sbUrl || sbKey) && !isSupabasePublicConfig(sbUrl, sbKey)) {
+        return toast('Isi URL proyek Supabase dan gunakan anon public key.');
+      }
       state.settings.sbUrl = sbUrl;
       state.settings.sbKey = sbKey;
-      saveState();
+      if (!await saveState()) return;
 
       if (sbUrl && sbKey) {
         try {
-          await fetch(`${DEFAULT_WORKER_URL}/register-ping`, {
+          const response = await fetch(`${DEFAULT_WORKER_URL}/register-ping`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ supabaseUrl: sbUrl, anonKey: sbKey })
           });
-          toast('Supabase tersimpan & Auto-Ping aktif!');
+          if (!response.ok) throw new Error('Registrasi Auto-Ping gagal');
+          toast('Konfigurasi Supabase tersimpan. Server menerima permintaan Auto-Ping.');
         } catch {
-          toast('Supabase tersimpan secara lokal.');
+          toast('Konfigurasi Supabase tersimpan di browser. Auto-Ping belum terdaftar.', 7500);
         }
       } else {
         toast('Pengaturan Supabase disimpan.');
       }
     }
 
-    function copySqlSetup() {
-      const sql = `CREATE TABLE IF NOT EXISTS public.brand_profile (id text PRIMARY KEY DEFAULT 'main', name text, tagline text, logo_url text, theme_color text, whatsapp text, instagram text, address text, po_notes text, updated_at timestamptz DEFAULT now());
-CREATE TABLE IF NOT EXISTS public.products (id text PRIMARY KEY, name text, price numeric, category text, description text, image_url text, created_at timestamptz DEFAULT now());
-CREATE TABLE IF NOT EXISTS public.catalogs (id text PRIMARY KEY, title text, slug text, theme text, cover_url text, items_json jsonb, is_active boolean DEFAULT true, created_at timestamptz DEFAULT now());
-CREATE TABLE IF NOT EXISTS public.proposals (id text PRIMARY KEY, title text, client_name text, sections_json jsonb, created_at timestamptz DEFAULT now());
-INSERT INTO storage.buckets (id, name, public) VALUES ('bakery-assets', 'bakery-assets', true) ON CONFLICT (id) DO NOTHING;`;
-      navigator.clipboard.writeText(sql).then(() => toast('Script SQL Supabase disalin!'));
-    }
-
     async function callAI(promptText) {
       const { licenseKey, geminiKey } = state.settings;
 
       if (geminiKey) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
           body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
         });
         const data = await res.json();
@@ -2637,9 +2793,9 @@ INSERT INTO storage.buckets (id, name, public) VALUES ('bakery-assets', 'bakery-
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal memanggil AI.');
-        if (typeof data.remainingCredits !== 'undefined') {
+        if (Number.isFinite(data.remainingCredits) && state.settings.licenseKey === licenseKey) {
           state.settings.licenseCredits = data.remainingCredits;
-          saveState();
+          await saveState();
         }
         return data.text;
       }
@@ -2650,48 +2806,193 @@ INSERT INTO storage.buckets (id, name, public) VALUES ('bakery-assets', 'bakery-
     // =========================================================================
     // BACKUP JSON & OAUTH CALLBACK HANDLER
     // =========================================================================
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    function isRecord(value) {
+      return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function isProposalSection(section) {
+      return isRecord(section) && typeof section.title === 'string' && typeof section.body === 'string';
+    }
+
+    function readFields(record, defaults) {
+      if (!isRecord(record)) throw new Error('Format data');
+      return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
+        const value = Object.hasOwn(record, key) ? record[key] : fallback;
+        if (typeof value !== typeof fallback || (typeof value === 'number' && !Number.isFinite(value))) {
+          throw new Error('Format kolom');
+        }
+        return [key, value];
+      }));
+    }
+
+    function safeImage(value, fallback) {
+      if (/^\.\/icon-(192|512)\.png$/.test(value)) return value;
+      if (/^data:image\/(webp|jpeg|png|gif);base64,[a-z0-9+/]+={0,2}$/i.test(value)) return value;
+      return fallback;
+    }
+
+    function publishedCatalogUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.origin === CATALOG_BASE_URL && !url.username && !url.password &&
+          /^\/[a-z0-9-]{3,48}\/?$/.test(url.pathname) && !url.search && !url.hash ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function readBackupData(data) {
+      if (!isRecord(data) || ('backupVersion' in data && data.backupVersion !== 1) || !Array.isArray(data.products)) {
+        throw new Error('Format cadangan');
+      }
+      const brand = readFields(data.brand, {
+        name: '', tagline: '', logo: '', color: DEFAULT_STATE.brand.color, whatsapp: '', address: '', poNotes: '',
+        gofoodUrl: '', showGofood: false, grabfoodUrl: '', showGrabfood: false, shopeefoodUrl: '', showShopeefood: false,
+        instagram: '', showInstagram: false, facebook: '', showFacebook: false, tiktok: '', showTiktok: false
+      });
+      if (!brand.name.trim()) throw new Error('Nama toko');
+      brand.logo = safeImage(brand.logo, DEFAULT_STATE.brand.logo);
+      for (const [enabled, field] of PUBLIC_BRAND_LINKS) {
+        if (!Object.hasOwn(data.brand, enabled)) brand[enabled] = Boolean(brand[field]);
+      }
+      const products = data.products.map(record => {
+        const product = readFields(record, { id: '', name: '', price: 0, category: '', desc: '', image: '' });
+        if (!product.id || !product.name.trim() || typeof record.price !== 'number' || product.price < 0) {
+          throw new Error('Format produk');
+        }
+        product.image = safeImage(product.image, './icon-512.png');
+        return product;
+      });
+      const productIds = new Set(products.map(product => product.id));
+      const categories = 'categories' in data ? data.categories : [...new Set(products.map(product => product.category).filter(Boolean))];
+      if (!Array.isArray(categories) || !categories.every(category => typeof category === 'string' && category.trim())) {
+        throw new Error('Format kategori');
+      }
+
+      const catalogRows = 'catalogs' in data ? data.catalogs : [];
+      const proposalRows = 'proposals' in data ? data.proposals : [];
+      if (!Array.isArray(catalogRows) || !Array.isArray(proposalRows)) throw new Error('Format daftar');
+      const catalogs = catalogRows.map(record => {
+        const catalog = readFields(record, {
+          id: '', title: '', subtitle: '', slug: '', layout: 'grid2', perPage: 4, enableCart: true, publishedUrl: ''
+        });
+        if (!catalog.id || !catalog.title.trim() || !Array.isArray(record.productIds) ||
+            !record.productIds.every(id => typeof id === 'string') ||
+            !['grid2', 'list', 'large'].includes(catalog.layout) || ![4, 6].includes(catalog.perPage)) {
+          throw new Error('Format katalog');
+        }
+        const shipping = readFields(record.shipping ?? {}, DEFAULT_SHIPPING);
+        if (Object.values(shipping).some(value => typeof value === 'number' && value < 0)) throw new Error('Format ongkir');
+        return {
+          ...catalog,
+          publishedUrl: publishedCatalogUrl(catalog.publishedUrl),
+          shipping,
+          productIds: [...new Set(record.productIds.filter(id => productIds.has(id)))]
+        };
+      });
+      const proposals = proposalRows.map(record => {
+        const proposal = readFields(record, { id: '', title: '', client: '', attachPrices: true });
+        if (!proposal.id || !proposal.title.trim() || !Array.isArray(record.sections) || !record.sections.every(isProposalSection)) {
+          throw new Error('Format proposal');
+        }
+        return { ...proposal, sections: record.sections.map(({ title, body }) => ({ title, body })) };
+      });
+      if ([products, catalogs, proposals].some(rows => new Set(rows.map(row => row.id)).size !== rows.length)) {
+        throw new Error('ID ganda');
+      }
+      return { brand, categories: [...new Set(categories.length ? categories : DEFAULT_STATE.categories)], products, catalogs, proposals };
+    }
+
+    function downloadBackup(prefix) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const backup = { backupVersion: 1, ...readBackupData(raw === null ? DEFAULT_STATE : JSON.parse(raw)) };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup-bakery-studio-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `${prefix}-bakery-studio-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      toast('File backup JSON diunduh.');
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }
 
-    function importBackup(ev) {
+    function exportBackup() {
+      try {
+        downloadBackup('backup');
+        toast('File backup JSON siap diunduh.');
+      } catch {
+        toast('Cadangan gagal dibuat. Data di browser tetap tersimpan.');
+      }
+    }
+
+    async function importBackup(ev) {
       const file = ev.target.files[0];
+      ev.target.value = '';
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.brand || !Array.isArray(parsed.products)) throw new Error();
-          state = parsed;
-          saveState();
-          toast('Data backup berhasil dipulihkan!');
-        } catch {
-          toast('File JSON tidak valid.');
-        }
-      };
-      reader.readAsText(file);
+      try {
+        if (file.size > 20 * 1024 * 1024) throw new Error('Ukuran file');
+        pendingRestore = readBackupData(JSON.parse(await file.text()));
+        restoreSnapshot = null;
+        document.getElementById('confirmRestore').disabled = true;
+        openModal('modalRestore');
+      } catch {
+        pendingRestore = null;
+        toast('File cadangan tidak valid atau melebihi 20 MB. Data di browser tetap tersimpan.', 7500);
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function backupBeforeRestore() {
+      try {
+        if (savePending || localStorage.getItem(STORAGE_KEY) !== storedState) {
+          toast('Data berubah. Muat ulang halaman dan pilih file cadangan kembali.');
+          return;
+        }
+        downloadBackup('sebelum-pulihkan');
+        restoreSnapshot = storedState;
+        document.getElementById('confirmRestore').disabled = false;
+        toast('Cadangan siap diunduh. Pastikan file tersimpan sebelum melanjutkan.', 7500);
+      } catch {
+        toast('Cadangan gagal dibuat. Pemulihan belum dijalankan.');
+      }
+    }
+
+    async function restoreBackup() {
+      const button = document.getElementById('confirmRestore');
+      if (button.disabled || !pendingRestore || savePending) return;
+      if (restoreSnapshot !== storedState || localStorage.getItem(STORAGE_KEY) !== restoreSnapshot) {
+        button.disabled = true;
+        return toast('Data berubah. Muat ulang halaman, lalu buat cadangan baru sebelum memulihkan.');
+      }
+      if (!confirm('Ganti data di browser ini dengan isi file cadangan?')) return;
+      state = { ...pendingRestore, settings: state.settings };
+      if (!await saveState()) return;
+      pendingRestore = null;
+      draftBrandLogo = null;
+      activeCatFilter = 'Semua';
+      renderAll();
+      closeModal('modalRestore');
+      toast('Data backup berhasil dipulihkan!');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       const hash = new URLSearchParams(window.location.hash.substring(1));
       if (hash.get('supabase_connected') === '1') {
-        state.settings.sbUrl = hash.get('sb_url') || '';
-        state.settings.sbKey = hash.get('sb_key') || '';
+        const url = hash.get('sb_url') || '';
+        const key = hash.get('sb_key') || '';
         history.replaceState(null, '', window.location.pathname);
-        saveState();
-        toast('Supabase terhubung otomatis & anti-pause aktif!');
+        if (isSupabasePublicConfig(url, key)) {
+          state.settings.sbUrl = url;
+          state.settings.sbKey = key;
+          if (await saveState()) toast('Konfigurasi Supabase tersimpan. Data Studio tetap disimpan di browser.');
+        } else {
+          toast('Supabase belum terhubung. Server tidak mengembalikan konfigurasi publik proyek.');
+        }
       } else if (hash.get('oauth_error')) {
-        toast('Gagal login Supabase: ' + hash.get('oauth_error'));
+        toast('Supabase belum terhubung. Coba lagi dari menu Cloud & AI.');
         history.replaceState(null, '', window.location.pathname);
       }
 
       applyTheme();
       renderAll();
+      if (!storageReadable) toast('Data lama di browser tidak dapat dibaca. Studio membiarkan data itu utuh.', 7500);
     });
   </script>
 </body>

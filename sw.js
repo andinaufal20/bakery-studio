@@ -1,60 +1,50 @@
-const CACHE_NAME = 'bakery-studio-pwa-v5';
+const CACHE_NAME = 'bakery-studio-pwa-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './Panduan%20Penggunaan%20Cake%20%26%20Bakery%20Preneur%20Studio.pdf'
 ];
+const staticUrls = new Set(STATIC_ASSETS.map(path => new URL(path, self.registration.scope).href));
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(STATIC_ASSETS.map(path => new Request(path, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith('bakery-studio-pwa-') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET' || !staticUrls.has(request.url)) return;
 
-  const url = new URL(req.url);
-
-  if (
-    url.hostname.includes('supabase.co') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('workers.dev') ||
-    url.hostname.includes('apibakestudio.amndigitalsolution.my.id') ||
-    url.hostname.includes('katalog.amndigitalsolution.my.id')
-  ) {
-    event.respondWith(fetch(req));
+  if (request.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(request.url).pathname)) {
+    event.respondWith((async () => {
+      try {
+        return await fetch(request);
+      } catch {
+        const cache = await caches.open(CACHE_NAME);
+        return cache.match(request);
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached || caches.match('./index.html'));
-
-      return cached || networkFetch;
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    return (await cache.match(request)) || fetch(request);
+  })());
 });

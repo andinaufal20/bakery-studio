@@ -620,6 +620,7 @@
         <h2 class="page-title">Asisten AI &amp; Cloud</h2>
         <p class="page-sub">Produk, katalog lokal, dan proposal bisa dibuat tanpa akun atau API key. Asisten AI dan Supabase bersifat opsional.</p>
 
+        <p id="onlineStatus" class="page-sub" role="status"></p>
         <div class="grid-2">
           <!-- AI AUTO-KLAIM & BYOK -->
           <div class="card">
@@ -636,7 +637,7 @@
               </button>
 
               <div id="infoLisensiAktif" style="display:none;margin-top:8px;padding:10px 12px;background:#f3fbf6;border:1px solid #b7e4c7;border-radius:10px;">
-                <div style="font-size:12px;color:#1c6b3d;font-weight:700;">Status: Aktif ✅</div>
+                <div id="licenseStatus" style="font-size:12px;color:#1c6b3d;font-weight:700;">Lisensi tersimpan</div>
                 <div style="font-size:13.5px;margin:3px 0;">Kode Lisensi: <strong id="tampilKodeLisensi">-</strong></div>
                 <div style="font-size:13.5px;">Sisa Kuota AI: <strong id="tampilSisaKredit" style="color:var(--primary);">-</strong> klik</div>
               </div>
@@ -648,7 +649,7 @@
                 <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:11px;" onclick="openGuideChapter('bab5')">Lihat Cara Dapat</button>
               </div>
               <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
-                Jika diisi, Studio memakai API key pribadimu. Batas penggunaan dan biaya mengikuti paket Google yang kamu pilih.
+                Kunci yang tersimpan hanya bisa dipakai oleh relay staging yang disetujui. Gunakan kunci sintetis saat menguji kandidat.
               </p>
               <div class="form-group" style="margin-bottom:8px;">
                 <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
@@ -849,7 +850,7 @@
         <label>🔗 Alamat Link Singkat Katalog Online (Nama Toko)</label>
         <input type="text" id="catSlug" placeholder="contoh: dapur-mama-rina" oninput="updateSlugPreview()" />
         <div style="font-size:11.5px;color:#1c6b3d;margin-top:5px;">
-          Preview Link: <strong id="slugPreviewText">https://katalog.amndigitalsolution.my.id/nama-toko</strong>
+          Preview Link: <strong id="slugPreviewText">Publikasi dijeda</strong>
         </div>
       </div>
 
@@ -1020,13 +1021,54 @@
   <div id="print-area"></div>
   <div id="toast" role="status"></div>
 
+  <script id="studio-online-config" type="application/json">{"mode":"disabled"}</script>
   <script>
-    // =========================================================================
-    // KONFIGURASI SERVER PERMANEN (OTOMATIS TERHUBUNG)
-    // =========================================================================
-    const DEFAULT_WORKER_URL = 'https://apibakestudio.amndigitalsolution.my.id';
-    const CATALOG_BASE_URL   = 'https://katalog.amndigitalsolution.my.id';
-    const STORAGE_KEY        = 'bakery_studio_pwa_state_v1';
+    const LEGACY_WORKER_ORIGIN = 'https://apibakestudio.amndigitalsolution.my.id';
+    const STORAGE_KEY = 'bakery_studio_pwa_state_v1';
+    const STORAGE_REVISION = '_studioRevision';
+    const ONLINE_UNAVAILABLE = 'Layanan jarak jauh dijeda. Gunakan fitur manual atau build staging yang disetujui.';
+    const ONLINE = readOnlineConfig();
+
+    function readOnlineConfig() {
+      const isStageHostname = host => /(?:^|[.-])staging(?:[.-]|$)/.test(host);
+      const httpsStageOrigin = value => {
+        const url = new URL(value);
+        if (url.origin !== value || url.protocol !== 'https:' || url.port || !isStageHostname(url.hostname)) {
+          throw new Error('Origin staging');
+        }
+        return url.origin;
+      };
+
+      try {
+        const config = JSON.parse(document.getElementById('studio-online-config').textContent);
+        if (config.mode !== 'staging' || config.appOrigin !== location.origin) return null;
+        const app = new URL(config.appOrigin);
+        const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(app.hostname);
+        if (!loopback) httpsStageOrigin(config.appOrigin);
+        if (loopback && !['http:', 'https:'].includes(app.protocol)) return null;
+
+        let supabaseProjectOrigin = '';
+        if (config.supabaseProjectOrigin) {
+          const project = new URL(config.supabaseProjectOrigin);
+          if (project.origin !== config.supabaseProjectOrigin || project.protocol !== 'https:' ||
+              project.port || !/^[a-z0-9-]+\.supabase\.co$/.test(project.hostname)) return null;
+          supabaseProjectOrigin = project.origin;
+        }
+
+        return Object.freeze({
+          workerOrigin: httpsStageOrigin(config.workerOrigin),
+          catalogOrigin: httpsStageOrigin(config.catalogOrigin),
+          geminiOrigin: config.geminiOrigin ? httpsStageOrigin(config.geminiOrigin) : '',
+          supabaseProjectOrigin
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function stagingPost(url, options) {
+      return fetch(url, { ...options, method: 'POST', redirect: 'error', credentials: 'omit' });
+    }
 
     const DEFAULT_SHIPPING = {
       enabled: true,
@@ -1088,13 +1130,13 @@
         short: '3. Katalog & Ongkir',
         badge: 'BAB 3',
         title: 'Membuat Katalog Online Terpisah, Layout Menu & Ongkir Motor/Mobil',
-        summary: 'Bagikan link katalog eksklusif dengan nama tokomu sendiri, bebas dari tampilan dashboard aplikasi.',
+        summary: 'Siapkan katalog dan cetak PDF. Publikasi jarak jauh dijeda pada kandidat dan hanya dapat diuji di staging yang disetujui.',
         steps: [
           'Masuk ke menu <strong>📖 Multi-Katalog</strong> → klik <strong>+ Buat Katalog Baru</strong> (atau ikon pensil <strong>✏️</strong> pada katalog yang sudah ada).',
-          '<strong>Atur Link Singkat Toko:</strong> Pada kolom <em>Alamat Link Singkat Katalog Online</em>, ketik nama tokomu (misal: <code>dapur-mama-rina</code>) agar server dapat menerbitkan link seperti <code>https://katalog.amndigitalsolution.my.id/dapur-mama-rina</code>.',
+          '<strong>Atur Link Singkat Toko:</strong> Pada kolom <em>Alamat Link Singkat Katalog Online</em>, ketik nama tokomu (misal: <code>dapur-mama-rina</code>) untuk tautan katalog ketika publikasi sudah diizinkan.',
           '<strong>Pilih Tampilan Hemat Scroll:</strong> Pilih <em>2 Menu per Baris (Grid Rapi)</em> atau <em>Baris Kompak (List)</em> jika produkmu banyak agar pelanggan tidak perlu menggulir terlalu jauh, atau <em>1 Menu Besar</em> untuk foto menonjol. Semua produk tetap dikelompokkan rapi per kategori.',
           '<strong>Aktifkan Keranjang & Ongkir:</strong> Centang fitur keranjang belanja dan atur tarif ongkir <strong>🏍️ Antar Motor</strong> serta <strong>🚗 Antar Mobil</strong> (tarif per kilometer & ongkir minimal).',
-          '<strong>Publikasikan & Cetak PDF:</strong> Klik <strong>💾 Simpan Katalog</strong>, lalu klik tombol hijau <strong>🚀 Publikasikan Link</strong> saat terhubung ke internet. Bagikan link setelah server mengonfirmasi publikasi. Kamu juga bisa klik <strong>📄 PDF A4</strong> untuk mencetak buku menu PDF.'
+          '<strong>Publikasikan & Cetak PDF:</strong> Klik <strong>💾 Simpan Katalog</strong>, lalu klik tombol hijau <strong>🚀 Publikasikan Link</strong> hanya saat menggunakan staging yang telah disetujui. Setelah server mengonfirmasi, bagikan tautan hanya kepada penguji. Kamu juga bisa klik <strong>📄 PDF A4</strong> untuk mencetak buku menu PDF.'
         ],
         tip: 'Untuk snack box, masukkan isi paket dalam deskripsi. Buat produk terpisah untuk setiap pilihan paket dengan harga berbeda. Klik Update Link setelah perubahan jika ingin memperbarui katalog online.'
       },
@@ -1118,11 +1160,11 @@
         short: '5. AI & API Key',
         badge: 'BAB 5',
         title: 'Akses Asisten AI dan Gemini API Key Pribadi',
-        summary: 'Asisten AI bersifat opsional untuk menyiapkan draf deskripsi atau proposal.',
+        summary: 'Asisten AI dijeda pada kandidat. Template dan input manual tetap berfungsi.',
         steps: [
-          '<strong>Kuota bonus:</strong> Buka <strong>Cloud & AI</strong> dan klik <strong>Aktifkan Kuota AI Bonus</strong>. Aktivasi dan jumlah kredit mengikuti respons server.',
-          '<strong>API key pribadi:</strong> Untuk proposal, AI hanya menerima jenis penawaran. Untuk deskripsi, tinjau nama dan kategori produk sebelum mengirim. Jika sudah memiliki kunci dari Google AI Studio, masukkan di <strong>Cloud & AI</strong> dan klik <strong>Simpan API Key</strong>. Studio akan memakai kunci itu sampai kamu menghapusnya.',
-          'Periksa batas penggunaan dan biaya di Google AI Studio. Baca dan sesuaikan draf AI sebelum membagikannya.'
+          '<strong>Kuota bonus:</strong> Di staging yang diotorisasi, buka <strong>Cloud & AI</strong> dan klik <strong>Aktifkan Kuota AI Bonus</strong>. Aktivasi terjeda pada paket kandidat standar.',
+          '<strong>API key pribadi:</strong> Untuk proposal, AI hanya menerima jenis penawaran. Untuk deskripsi, tinjau nama dan kategori produk sebelum mengirim. Gunakan kunci sintetis pada relay staging. Kandidat tidak memanggil provider production.',
+          'Baca pratinjau draf dan gunakan tombol Terapkan atau Abaikan. Rincian kuota dan biaya paket menunggu verifikasi backend.'
         ],
         tip: 'Jangan kirim API key lewat chat. Deskripsi dan proposal tetap dapat dibuat dengan template bawaan.',
         actionType: 'ai'
@@ -1132,11 +1174,11 @@
         short: '6. Supabase',
         badge: 'BAB 6',
         title: 'Konfigurasi Supabase dan Auto-Ping (Opsional)',
-        summary: 'Fitur ini menyimpan pengaturan proyek dan dapat meminta pendaftaran Auto-Ping. Untuk pindah perangkat gunakan Backup JSON.',
+        summary: 'Fitur ini menyimpan konfigurasi lokal. OAuth dan Auto-Ping hanya tersedia pada proyek staging yang disetujui. Untuk pindah perangkat gunakan Backup JSON.',
         steps: [
-          'Jika sudah memiliki proyek Supabase, buka <strong>Cloud & AI</strong> dan gunakan opsi hubungkan otomatis bila tersedia.',
+          'Hubungkan otomatis hanya dari staging yang terikat pada proyek uji Supabase milik tim.',
           'Untuk konfigurasi manual, masukkan <strong>Project URL</strong> dan <strong>anon public key</strong>, lalu klik <strong>Simpan & Auto-Ping</strong>. Gunakan kunci publik proyek.',
-          'Studio akan memberi tahu apakah server menerima pendaftaran. Penyimpanan data Studio tetap menggunakan browser perangkatmu.'
+          'Studio menampilkan apakah Auto-Ping dijeda atau diterima oleh server staging. Penyimpanan data Studio tetap menggunakan browser perangkatmu.'
         ],
         tip: 'Profil, bank produk, katalog lokal, dan proposal bisa digunakan tanpa akun Supabase.',
         actionType: 'supabase'
@@ -1227,7 +1269,7 @@
         }
       ],
       settings: {
-        workerUrl: DEFAULT_WORKER_URL,
+        workerUrl: LEGACY_WORKER_ORIGIN,
         sbUrl: '',
         sbKey: '',
         licenseKey: '',
@@ -1237,6 +1279,7 @@
     };
 
     let storedState = null;
+    let storedRevision = null;
     let storageReadable = true;
     let savePending = false;
     let pendingRestore = null;
@@ -1320,15 +1363,17 @@
       try {
         storedState = localStorage.getItem(STORAGE_KEY);
         storageReadable = true;
+        storedRevision = null;
         if (storedState === null) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(storedState);
         const data = readBackupData(parsed);
+        storedRevision = typeof parsed[STORAGE_REVISION] === 'string' ? parsed[STORAGE_REVISION] : null;
         const settings = isRecord(parsed.settings) ? parsed.settings : {};
         const readString = key => typeof settings[key] === 'string' ? settings[key] : '';
         return {
           ...data,
           settings: {
-            workerUrl: DEFAULT_WORKER_URL,
+            workerUrl: LEGACY_WORKER_ORIGIN,
             sbUrl: readString('sbUrl'),
             sbKey: readString('sbKey'),
             geminiKey: readString('geminiKey'),
@@ -1340,6 +1385,56 @@
       } catch {
         storageReadable = false;
         return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function openRevisionDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('bakery-studio-storage-revisions', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('revision');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function writeStudioState(expected, expectedRevision, next, nextRevision) {
+      const db = await openRevisionDatabase();
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = db.transaction('revision', 'readwrite');
+          const store = transaction.objectStore('revision');
+          const head = store.get('head');
+          let written = false;
+          let failure;
+          transaction.oncomplete = () => resolve(written);
+          transaction.onabort = () => {
+            try {
+              if (written && localStorage.getItem(STORAGE_KEY) === next) {
+                if (expected === null) localStorage.removeItem(STORAGE_KEY);
+                else localStorage.setItem(STORAGE_KEY, expected);
+              }
+            } catch {
+              // A storage exception may leave the new copy readable. Later writes still require a matching revision.
+            }
+            reject(failure || transaction.error || new Error('Penyimpanan revisi gagal'));
+          };
+          head.onsuccess = () => {
+            // Chromium tabs can read different localStorage snapshots even under the same Web Lock.
+            // The database holds only the latest revision identifier, never business data or credentials.
+            if (head.result !== undefined && head.result !== expectedRevision) return;
+            try {
+              if (localStorage.getItem(STORAGE_KEY) !== expected) return;
+              store.put(nextRevision, 'head');
+              localStorage.setItem(STORAGE_KEY, next);
+              written = true;
+            } catch (error) {
+              failure = error;
+              transaction.abort();
+            }
+          };
+        });
+      } finally {
+        db.close();
       }
     }
 
@@ -1357,17 +1452,16 @@
 
       savePending = true;
       const expected = storedState;
+      const expectedRevision = storedRevision;
+      let nextRevision;
       let next;
       let saved;
       try {
-        next = JSON.stringify(state);
+        nextRevision = crypto.randomUUID();
+        next = JSON.stringify({ ...state, [STORAGE_REVISION]: nextRevision });
         if (!navigator.locks) throw new Error('LockUnavailable');
-        // Keep the comparison and write in one lock shared by all Studio tabs.
-        saved = await navigator.locks.request(STORAGE_KEY, () => {
-          if (localStorage.getItem(STORAGE_KEY) !== expected) return false;
-          localStorage.setItem(STORAGE_KEY, next);
-          return true;
-        });
+        saved = await navigator.locks.request(STORAGE_KEY,
+          () => writeStudioState(expected, expectedRevision, next, nextRevision));
       } catch (error) {
         state = loadState();
         if (error.name === 'QuotaExceededError') {
@@ -1387,11 +1481,12 @@
         activeCatFilter = 'Semua';
         applyTheme();
         renderAll();
-        toast('Data sudah berubah di tab lain. Perubahan dari tab ini belum disimpan. Buka ulang formulir dan ulangi edit.', 7500);
+        toast('Data sudah berubah di tab lain. Perubahan dari tab ini belum disimpan. Muat ulang halaman jika data terbaru belum tampil.', 7500);
         return false;
       }
 
       storedState = next;
+      storedRevision = nextRevision;
       state = JSON.parse(next);
       applyTheme();
       renderAll();
@@ -1508,7 +1603,9 @@
       document.getElementById('statCat').textContent = state.catalogs.length;
       document.getElementById('statProp').textContent = state.proposals.length;
 
-      if (state.settings.geminiKey) {
+      if (!ONLINE) {
+        document.getElementById('statAi').textContent = 'Dijeda';
+      } else if (state.settings.geminiKey) {
         document.getElementById('statAi').textContent = 'API Pribadi ✅';
       } else if (state.settings.licenseKey) {
         const cr = state.settings.licenseCredits;
@@ -1562,14 +1659,14 @@
 
       container.innerHTML = filtered.map(ch => {
         let extraActions = '';
-        if (ch.actionType === 'ai') {
+        if (ONLINE && ch.actionType === 'ai') {
           extraActions = `
             <div class="row" style="margin-top:10px;">
               <a class="btn btn-primary btn-sm" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">🔗 Buka Google AI Studio</a>
               <button class="btn btn-outline btn-sm" onclick="switchTab('settings')">⚙️ Masukkan API Key di Cloud &amp; AI</button>
             </div>
           `;
-        } else if (ch.actionType === 'supabase') {
+        } else if (ONLINE?.supabaseProjectOrigin && ch.actionType === 'supabase') {
           extraActions = `
             <div class="row" style="margin-top:10px;">
               <a class="btn btn-primary btn-sm" href="https://supabase.com/dashboard" target="_blank" rel="noopener">🔗 Buka Dashboard Supabase</a>
@@ -1610,7 +1707,7 @@
           </p>
           <div style="margin-top:36px;padding:14px 24px;background:#fff;border:1px solid #e2d6ca;border-radius:12px;font-size:13px;color:#555;">
             <strong>Studio Utama:</strong> bakestudio.amndigitalsolution.my.id<br/>
-            <strong>Katalog Online:</strong> katalog.amndigitalsolution.my.id/nama-toko
+            <strong>Publikasi daring:</strong> hanya untuk staging yang disetujui
           </div>
         </div>
       `;
@@ -1972,7 +2069,7 @@
     function generateDescAI() {
       const name = document.getElementById('prodName').value.trim();
       if (!name) return toast('Isi nama produk terlebih dahulu.');
-      if (!(state.settings.licenseKey || state.settings.geminiKey)) return showAiAccessMessage();
+      if (!canUseStagingAi()) return;
       if (!confirm('Nama produk dan kategori akan dikirim ke layanan AI. Hapus data pribadi dari kedua isian sebelum melanjutkan. Lanjutkan?')) return;
       const category = document.getElementById('prodCategory').value;
       const prompt = `Tulis deskripsi produk bakery singkat berbahasa Indonesia untuk "${name}" dalam kategori "${category}".`;
@@ -2055,7 +2152,9 @@
 
     function updateSlugPreview() {
       const val = slugify(document.getElementById('catSlug').value) || 'nama-toko';
-      document.getElementById('slugPreviewText').textContent = `${CATALOG_BASE_URL}/${val}`;
+      document.getElementById('slugPreviewText').textContent = ONLINE
+        ? `${ONLINE.catalogOrigin}/${val}`
+        : 'Publikasi dijeda · ' + val;
     }
 
     function toggleShippingBox() {
@@ -2164,8 +2263,9 @@
       if (state.brand.whatsapp && !normalizeWhatsApp(state.brand.whatsapp)) {
         return toast('Perbaiki nomor WhatsApp di Profil Brand sebelum mempublikasikan katalog.');
       }
+      if (!ONLINE) return toast(ONLINE_UNAVAILABLE);
       if (state.catalogs.some(other => other.id !== id &&
-          (other.slug === slug || publishedCatalogUrl(other.publishedUrl) === CATALOG_BASE_URL + '/' + slug))) {
+          (other.slug === slug || publishedCatalogUrl(other.publishedUrl) === ONLINE.catalogOrigin + '/' + slug))) {
         return toast('Nama link ini sudah digunakan oleh katalog lain di perangkat ini.');
       }
       if (!confirm('Publikasikan katalog ini? Foto, produk terpilih, kontak, dan alamat di Profil Brand akan terlihat oleh siapa pun yang punya link.')) return;
@@ -2198,8 +2298,7 @@
           }))
         };
 
-        const res = await fetch(`${DEFAULT_WORKER_URL}/catalog/publish`, {
-          method: 'POST',
+        const res = await stagingPost(`${ONLINE.workerOrigin}/catalog/publish`, {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             slug,
@@ -2225,7 +2324,7 @@
         if (!await saveState()) {
           return toast('Server menerbitkan katalog, tetapi link belum tersimpan di browser. Link: ' + url, 7500);
         }
-        toast('Katalog online aktif. Gunakan Salin Link untuk membagikannya.');
+        toast('Katalog online aktif di staging. Bagikan hanya kepada penguji.');
       } catch {
         toast('Gagal terhubung ke server katalog. Periksa koneksi dan coba lagi.');
       } finally {
@@ -2658,7 +2757,7 @@
     }
 
     function generateProposalAI() {
-      if (!(state.settings.licenseKey || state.settings.geminiKey)) return showAiAccessMessage();
+      if (!canUseStagingAi()) return;
       const selectedType = document.getElementById('propType').selectedOptions[0]?.textContent || 'Penawaran bakery';
       const prompt = `Tulis contoh 3 bab proposal bisnis untuk jenis "${selectedType}". Gunakan bahasa Indonesia dan isian umum untuk nama pihak. Jawab dengan array JSON [{ "title": "...", "body": "..." }].`;
       return prepareAiDraft('proposal', prompt, text => {
@@ -2759,14 +2858,18 @@
       document.getElementById('sbKeyInput').value = state.settings.sbKey || '';
       document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
 
+      document.getElementById('onlineStatus').textContent = ONLINE
+        ? 'Mode staging. Gunakan hanya data dan kunci sintetis.'
+        : ONLINE_UNAVAILABLE;
       const byokText = document.getElementById('byokStatusText');
       if (state.settings.geminiKey) {
-        byokText.textContent = '✅ Sedang aktif memakai Gemini API Key pribadimu.';
+        byokText.textContent = ONLINE?.geminiOrigin ? 'Kunci Gemini staging tersimpan.' : 'Kunci tersimpan di perangkat. Layanan Gemini dijeda.';
       } else {
         byokText.textContent = '';
       }
 
       if (state.settings.licenseKey) {
+        document.getElementById('licenseStatus').textContent = ONLINE ? 'Lisensi tersimpan · staging' : 'Lisensi tersimpan · layanan dijeda';
         document.getElementById('btnKlaimAI').style.display = 'none';
         document.getElementById('infoLisensiAktif').style.display = 'block';
         document.getElementById('tampilKodeLisensi').textContent = '••••';
@@ -2780,13 +2883,13 @@
     }
 
     async function klaimKuotaAI() {
+      if (!ONLINE) return toast(ONLINE_UNAVAILABLE);
       const btn = document.getElementById('btnKlaimAI');
       btn.disabled = true;
       btn.textContent = 'Memproses aktivasi...';
 
       try {
-        const res = await fetch(`${DEFAULT_WORKER_URL}/ai/claim-license`, {
-          method: 'POST',
+        const res = await stagingPost(`${ONLINE.workerOrigin}/ai/claim-license`, {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ deviceId: getDeviceId() })
         });
@@ -2799,7 +2902,6 @@
           return;
         }
 
-        state.settings.workerUrl = DEFAULT_WORKER_URL;
         if (typeof data.licenseKey !== 'string' || !data.licenseKey) throw new Error('Respons lisensi tidak valid');
         state.settings.licenseKey = data.licenseKey;
         state.settings.licenseCredits = Number.isFinite(data.credits) && data.credits >= 0 ? data.credits : null;
@@ -2831,9 +2933,12 @@
     }
 
     function loginSupabaseOAuth() {
+      if (!ONLINE?.supabaseProjectOrigin) return toast(ONLINE_UNAVAILABLE);
       try {
-        sessionStorage.setItem(SUPABASE_SIGN_IN_INTENT, String(Date.now()));
-        window.location.href = `${DEFAULT_WORKER_URL}/auth/supabase`;
+        sessionStorage.setItem(SUPABASE_SIGN_IN_INTENT, JSON.stringify({
+          started: Date.now(), workerOrigin: ONLINE.workerOrigin, projectOrigin: ONLINE.supabaseProjectOrigin
+        }));
+        window.location.href = `${ONLINE.workerOrigin}/auth/supabase`;
       } catch {
         toast('Browser menolak penyimpanan sesi. Hubungkan Supabase secara manual.');
       }
@@ -2841,10 +2946,13 @@
 
     function consumeSupabaseSignInIntent() {
       try {
-        const started = Number(sessionStorage.getItem(SUPABASE_SIGN_IN_INTENT));
+        const value = sessionStorage.getItem(SUPABASE_SIGN_IN_INTENT);
         sessionStorage.removeItem(SUPABASE_SIGN_IN_INTENT);
-        const elapsed = Date.now() - started;
-        return started > 0 && elapsed >= 0 && elapsed < 15 * 60 * 1000;
+        const intent = JSON.parse(value);
+        if (!intent || !ONLINE?.supabaseProjectOrigin || intent.workerOrigin !== ONLINE.workerOrigin ||
+            intent.projectOrigin !== ONLINE.supabaseProjectOrigin || !Number.isFinite(intent.started)) return false;
+        const elapsed = Date.now() - intent.started;
+        return elapsed >= 0 && elapsed < 15 * 60 * 1000;
       } catch {
         return false;
       }
@@ -2874,9 +2982,11 @@
       if (!await saveState()) return;
 
       if (sbUrl && sbKey) {
+        if (sbUrl !== ONLINE?.supabaseProjectOrigin) {
+          return toast('Konfigurasi tersimpan di browser. Auto-Ping dijeda untuk proyek ini.');
+        }
         try {
-          const response = await fetch(`${DEFAULT_WORKER_URL}/register-ping`, {
-            method: 'POST',
+          const response = await stagingPost(`${ONLINE.workerOrigin}/register-ping`, {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ supabaseUrl: sbUrl, anonKey: sbKey })
           });
@@ -2890,8 +3000,16 @@
       }
     }
 
-    function showAiAccessMessage() {
-      toast('Aktifkan Kuota AI Bonus atau masukkan API Key sendiri. Kamu tetap bisa memakai template dan input manual.');
+    function canUseStagingAi() {
+      if (!ONLINE || (state.settings.geminiKey && !ONLINE.geminiOrigin)) {
+        toast(ONLINE_UNAVAILABLE);
+        return false;
+      }
+      if (!(state.settings.licenseKey || state.settings.geminiKey)) {
+        toast('Aktifkan Kuota AI Bonus atau masukkan kunci uji staging. Kamu tetap bisa memakai template dan input manual.');
+        return false;
+      }
+      return true;
     }
 
     function clearAiDraft(editor) {
@@ -2954,11 +3072,10 @@
     async function callAI(promptText, signal) {
       const { licenseKey, geminiKey } = state.settings;
       const baseHeaders = { 'Content-Type': 'application/json' };
-      const url = geminiKey
-        ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
-        : DEFAULT_WORKER_URL + '/ai/generate';
-      const response = await fetch(url, {
-        method: 'POST',
+      const origin = geminiKey ? ONLINE?.geminiOrigin : ONLINE?.workerOrigin;
+      if (!origin) throw new Error('AI dijeda');
+      const path = geminiKey ? '/v1beta/models/gemini-2.5-flash:generateContent' : '/ai/generate';
+      const response = await stagingPost(origin + path, {
         headers: geminiKey ? { ...baseHeaders, 'x-goog-api-key': geminiKey } : baseHeaders,
         body: JSON.stringify(geminiKey
           ? { contents: [{ parts: [{ text: promptText }] }] }
@@ -3010,7 +3127,7 @@
     function publishedCatalogUrl(value) {
       try {
         const url = new URL(value);
-        return url.origin === CATALOG_BASE_URL && !url.username && !url.password &&
+        return url.origin === ONLINE?.catalogOrigin && !url.username && !url.password &&
           /^\/[a-z0-9-]{3,48}\/?$/.test(url.pathname) && !url.search && !url.hash ? url.href : '';
       } catch {
         return '';
@@ -3173,9 +3290,9 @@
       if (hash.get('supabase_connected') === '1') {
         const url = hash.get('sb_url') || '';
         const key = hash.get('sb_key') || '';
-        history.replaceState(null, '', window.location.pathname);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
         if (consumeSupabaseSignInIntent() && isSupabasePublicConfig(url, key) &&
-            confirm('Simpan konfigurasi publik untuk proyek ' + new URL(url).hostname + '?')) {
+            new URL(url).origin === ONLINE.supabaseProjectOrigin && confirm('Simpan konfigurasi publik untuk proyek ' + new URL(url).hostname + '?')) {
           state.settings.sbUrl = url;
           state.settings.sbKey = key;
           if (await saveState()) toast('Konfigurasi Supabase tersimpan. Data Studio tetap disimpan di browser.');
@@ -3185,7 +3302,7 @@
       } else if (hash.get('oauth_error')) {
         consumeSupabaseSignInIntent();
         toast('Supabase belum terhubung. Coba lagi dari menu Cloud & AI.');
-        history.replaceState(null, '', window.location.pathname);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
       }
 
       applyTheme();

@@ -11,7 +11,7 @@ import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "48de0705ae0efc1f994c019207f3e5d5672474ae"
 PREVIOUS = "406c5b3fcdaf3424f547d4b1abbc0726bc4e127f"
 KEY = "bakery_studio_pwa_state_v1"
+WORKER = "https://worker.staging.example.invalid"
+CATALOG = "https://catalog.staging.example.invalid"
+GEMINI = "https://gemini.staging.example.invalid"
+SUPABASE = "https://fixture.supabase.co"
+ONLINE_DEFAULT = '{"mode":"disabled"}'
 ASSETS = (
     "index.html", "sw.js", "manifest.json", "icon-192.png", "icon-512.png",
     "Panduan Penggunaan Cake & Bakery Preneur Studio.pdf",
@@ -38,15 +43,35 @@ def serve(root):
     return server, f"http://127.0.0.1:{server.server_port}"
 
 
-def populate(root, ref=None):
+def stage_config(site, **overrides):
+    return {
+        "mode": "staging", "appOrigin": site, "workerOrigin": WORKER,
+        "catalogOrigin": CATALOG, "geminiOrigin": GEMINI,
+        "supabaseProjectOrigin": SUPABASE, **overrides,
+    }
+
+
+def populate(root, ref=None, config=None):
     for asset in ASSETS:
         content = (ROOT / asset).read_bytes() if ref is None else subprocess.check_output(
             ["git", "show", f"{ref}:{asset}"], cwd=ROOT
         )
         path = root / asset
+        if asset == "index.html" and config is not None:
+            content = inject_config(content.decode(), config).encode()
+        revision_time = int(path.stat().st_mtime) + 1 if path.exists() else 1700000000
         path.write_bytes(content)
-        revision_time = 1700000000 + (0 if ref == BASELINE else 2 if ref == PREVIOUS else 1)
         os.utime(path, (revision_time, revision_time))
+
+
+def inject_config(document, config):
+    assert ONLINE_DEFAULT in document
+    return document.replace(ONLINE_DEFAULT, json.dumps(config), 1)
+
+
+def public_fixture_key():
+    claims = base64.urlsafe_b64encode(b'{"role":"anon"}').decode().rstrip("=")
+    return f"fixture.{claims}.fixture"
 
 
 def navigator(page, tab):
@@ -101,7 +126,7 @@ class Studio02(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
 
-    def context(self, site=None, external=None, **options):
+    def context(self, site=None, external=None, config=None, **options):
         site = site or self.site
         context = self.browser.new_context(**options)
         def cleanup():
@@ -112,7 +137,12 @@ class Studio02(unittest.TestCase):
 
         def route(request):
             if request.request.url.startswith(site + "/"):
-                request.continue_()
+                path = urlsplit(request.request.url).path
+                if config is not None and path in ("/", "/index.html"):
+                    response = request.fetch()
+                    request.fulfill(response=response, body=inject_config(response.text(), config))
+                else:
+                    request.continue_()
             elif external:
                 external(request)
             else:
@@ -142,11 +172,11 @@ class Studio02(unittest.TestCase):
                 opened = []
 
                 def mock_publication(route):
-                    if route.request.url.endswith("/catalog/publish"):
+                    if route.request.url == WORKER + "/catalog/publish":
                         payload = route.request.post_data_json
                         published.append(payload["payload"]["products"])
                         slug = payload["slug"]
-                        route.fulfill(json={"slug": slug, "url": "https://katalog.amndigitalsolution.my.id/" + slug})
+                        route.fulfill(json={"slug": slug, "url": CATALOG + "/" + slug})
                     else:
                         route.abort()
 
@@ -171,7 +201,7 @@ class Studio02(unittest.TestCase):
                 self.assertEqual(data["products"], legacy["products"])
 
                 page.evaluate("caches.open('studio02-cache-terpisah')")
-                self.update_worker(page, fixture_dir, "v7")
+                self.update_worker(page, fixture_dir, "v7", config=stage_config(site))
                 self.assertTrue(page.evaluate("caches.keys().then(keys => keys.includes('studio02-cache-terpisah'))"))
                 ctx.set_offline(True)
                 self.assertTrue(page.goto(site + "/index.html?legacy=1").ok)
@@ -240,18 +270,32 @@ class Studio02(unittest.TestCase):
                 navigator(page, "products")
                 expect(legacy_card).to_contain_text("Rp 27.500")
                 self.assertEqual(legacy_card.locator("img").get_attribute("src"), photo)
+                ctx.set_offline(False)
+                navigator(page, "brand")
+                page.locator("#brandName").fill("Perubahan saat rollback")
+                hit(page, "Simpan Profil Brand")
+                status(page, "berhasil disimpan")
+
+                self.update_worker(page, fixture_dir, "v7")
+                page.reload()
+                navigator(page, "brand")
+                expect(page.locator("#brandName")).to_have_value("Perubahan saat rollback")
+                page.locator("#brandName").fill("Perubahan setelah upgrade ulang")
+                hit(page, "Simpan Profil Brand")
+                status(page, "berhasil disimpan")
+                self.assertEqual(snapshot(page)["brand"]["name"], "Perubahan setelah upgrade ulang")
             finally:
                 server.shutdown()
                 server.server_close()
 
-    def update_worker(self, page, fixture_dir, cache_version, ref=None):
+    def update_worker(self, page, fixture_dir, cache_version, ref=None, config=None):
         page.evaluate("""() => {
             window.studioControllerChanged = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 window.studioControllerChanged = true;
             }, {once: true});
         }""")
-        populate(fixture_dir, ref)
+        populate(fixture_dir, ref, config)
         page.evaluate("navigator.serviceWorker.getRegistration().then(reg => reg.update())")
         page.wait_for_function("window.studioControllerChanged")
         cache = "bakery-studio-pwa-" + cache_version
@@ -341,12 +385,12 @@ class Studio02(unittest.TestCase):
         requests = []
 
         def mock_ai(route):
-            if route.request.url.startswith("https://generativelanguage.googleapis.com/"):
+            if route.request.url.startswith(GEMINI + "/"):
                 requests.append(route)
             else:
                 route.abort()
 
-        ctx = self.context(external=mock_ai, service_workers="block")
+        ctx = self.context(external=mock_ai, config=stage_config(self.site), service_workers="block")
         p = self.page(ctx)
         navigator(p, "settings")
         p.locator("#geminiKeyInput").fill("fixture-ai-access")
@@ -412,22 +456,123 @@ class Studio02(unittest.TestCase):
         expect(template).to_have_value("")
 
     def test_oauth_callback_requires_local_intent(self):
-        ctx = self.context()
+        ctx = self.context(config=stage_config(self.site), service_workers="block")
         page = self.page(ctx)
-        claims = base64.urlsafe_b64encode(b'{"role":"anon"}').decode().rstrip("=")
-        config = {"supabase_connected": "1", "sb_url": "https://fixture.supabase.co",
-                  "sb_key": f"fixture.{claims}.fixture"}
+        config = {"supabase_connected": "1", "sb_url": SUPABASE, "sb_key": public_fixture_key()}
         url = self.site + "/#" + urlencode(config)
         page.goto(url)
         page.reload()
         status(page, "Konfigurasi Supabase belum disimpan")
         self.assertIsNone(snapshot(page))
-        page.evaluate("sessionStorage.setItem('bakery_studio_supabase_sign_in', String(Date.now()))")
+        def set_intent():
+            page.evaluate("""([workerOrigin, projectOrigin]) => {
+                sessionStorage.setItem('bakery_studio_supabase_sign_in',
+                    JSON.stringify({started: Date.now(), workerOrigin, projectOrigin}));
+            }""", [WORKER, SUPABASE])
+
+        set_intent()
+        wrong_project = {**config, "sb_url": "https://other.supabase.co"}
+        page.goto(self.site + "/#" + urlencode(wrong_project))
+        page.reload()
+        status(page, "Konfigurasi Supabase belum disimpan")
+        self.assertIsNone(snapshot(page))
+        set_intent()
         page.goto(url)
         page.reload()
         status(page, "Konfigurasi Supabase tersimpan")
         self.assertTrue(snapshot(page)["settings"]["sbUrl"] == "https://fixture.supabase.co")
         self.assertNotIn("#", page.url)
+
+    def test_default_build_does_not_contact_remote_services(self):
+        requests = []
+
+        def observe(route):
+            requests.append(route.request.url)
+            route.abort()
+
+        ctx = self.context(external=observe, service_workers="block")
+        p = self.page(ctx)
+        navigator(p, "settings")
+        expect(p.locator("#onlineStatus")).to_contain_text("Layanan jarak jauh dijeda")
+        hit(p, "Aktifkan Kuota AI Bonus")
+        status(p, "Layanan jarak jauh dijeda")
+        hit(p, "Hubungkan Supabase Otomatis")
+        status(p, "Layanan jarak jauh dijeda")
+        p.locator("#geminiKeyInput").fill("fixture-only")
+        hit(p, "Simpan API Key")
+        status(p, "tersimpan")
+        p.locator("#sbUrlInput").fill(SUPABASE)
+        p.locator("#sbKeyInput").fill(public_fixture_key())
+        hit(p, "Simpan & Auto-Ping")
+        status(p, "Auto-Ping dijeda")
+        self.assertIsNone(p.evaluate("localStorage.getItem('bakery_device_id')"))
+
+        navigator(p, "products")
+        hit(p, "+ Tambah Produk")
+        p.locator("#prodName").fill("Produk sintetis")
+        hit(p, "Bantu Tulis AI")
+        status(p, "Layanan jarak jauh dijeda")
+        hit(p, "Template Instan")
+        expect(p.locator("#prodDesc")).not_to_have_value("")
+        p.locator("#modalProduct .close-x").click()
+        navigator(p, "proposals")
+        hit(p, "+ Buat Proposal Baru")
+        hit(p, "Susun Bab dengan AI")
+        status(p, "Layanan jarak jauh dijeda")
+        p.locator("#modalProposal .close-x").click()
+        navigator(p, "catalogs")
+        hit(p.locator("#catalogList"), "Publikasikan Link")
+        status(p, "Layanan jarak jauh dijeda")
+        hit(p.locator("#catalogList"), "Preview")
+        expect(p.locator("#modalCatalogPreview").get_by_role("link", name="Konsultasi Admin")).to_have_attribute(
+            "href", re.compile(r"^https://wa\.me/")
+        )
+        self.assertEqual(requests, [])
+
+    def test_rejects_production_or_mismatched_config(self):
+        for changes in (
+            {"mode": "production"},
+            {"appOrigin": "https://app.staging.example.invalid"},
+            {"workerOrigin": "https://apibakestudio.amndigitalsolution.my.id"},
+            {"catalogOrigin": "https://katalog.amndigitalsolution.my.id"},
+            {"geminiOrigin": "https://generativelanguage.googleapis.com"},
+            {"workerOrigin": WORKER + "/other"},
+            {"supabaseProjectOrigin": "https://not-a-project.example.invalid"},
+        ):
+            with self.subTest(changes=changes):
+                context = self.context(config=stage_config(self.site, **changes), service_workers="block")
+                page = self.page(context)
+                navigator(page, "settings")
+                expect(page.locator("#onlineStatus")).to_contain_text("Layanan jarak jauh dijeda")
+
+    def test_staging_rejects_fetch_redirect_and_catalog_outside_config(self):
+        requests = []
+        mode = {"redirect": True}
+
+        def observe(route):
+            path = route.request.url
+            requests.append(path)
+            if path != WORKER + "/catalog/publish":
+                route.abort()
+            elif mode["redirect"]:
+                route.fulfill(status=307, headers={
+                    "location": "https://unexpected.example.invalid/api",
+                    "access-control-allow-origin": self.site,
+                })
+            else:
+                slug = route.request.post_data_json["slug"]
+                route.fulfill(json={"slug": slug, "url": "https://outside-staging.example.invalid/" + slug})
+
+        ctx = self.context(external=observe, config=stage_config(self.site), service_workers="block")
+        p = self.page(ctx)
+        navigator(p, "catalogs")
+        hit(p.locator("#catalogList"), "Publikasikan Link")
+        status(p, "Gagal terhubung ke server katalog")
+        mode["redirect"] = False
+        hit(p.locator("#catalogList"), "Publikasikan Link")
+        status(p, "tidak mengembalikan link katalog yang valid")
+        self.assertEqual(requests, [WORKER + "/catalog/publish"] * 2)
+        expect(p.locator("#catalogList").get_by_role("link")).to_have_count(0)
 
     def test_responsive_layout_and_offline_cache(self):
         ctx = self.context(viewport={"width": 1280, "height": 850})
@@ -486,11 +631,23 @@ class Studio02(unittest.TestCase):
         restore = second.locator("#modalRestore")
         download_backup(second, restore, "Unduh Cadangan Sebelum Pulihkan")
 
+        # Emulate the stale renderer-local read observed during the release regression.
+        second.evaluate("""(key) => {
+            const get = Storage.prototype.getItem;
+            const old = localStorage.getItem(key);
+            Storage.prototype.getItem = function(name) {
+                return name === key ? old : get.call(this, name);
+            };
+            window.restoreStudioStorageGetter = () => { Storage.prototype.getItem = get; };
+        }""", KEY)
         first.locator("#brandName").fill("Perubahan setelah cadangan")
         hit(first, "Simpan Profil Brand")
         status(first, "berhasil disimpan")
         hit(restore, "Pulihkan Data")
         status(second, re.compile("Data (sudah )?berubah"))
+        second.evaluate("window.restoreStudioStorageGetter()")
+        self.assertEqual(snapshot(first)["brand"]["name"], "Perubahan setelah cadangan")
+        second.reload()
         self.assertEqual(snapshot(second)["brand"]["name"], "Perubahan setelah cadangan")
         if restore.is_visible():
             expect(second.locator("#confirmRestore")).to_be_disabled()

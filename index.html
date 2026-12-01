@@ -168,6 +168,12 @@
     .ojol-shopeefood { background: #fff1eb; border-color: #f8c4b4; color: #ee4d2d; }
 
     /* Guide Styles */
+    #tab-guide { overflow-wrap: anywhere; }
+    .main-area, .card, .modal-box, .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+    .modal-box input, .modal-box select, .modal-box textarea { max-width: 100%; }
+    .field-warning { color: var(--danger); font-size: 13px; }
+    .ai-preview { padding: 12px; background: var(--soft); border-radius: 10px; margin-bottom: 14px; }
+    .ai-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 13em; overflow: auto; }
     .guide-chapter {
       background: #fff;
       border: 1px solid var(--border);
@@ -309,6 +315,7 @@
         border: 1px solid #e2d6ca; border-radius: 10px; padding: 10px;
         break-inside: avoid; page-break-inside: avoid;
       }
+      .pdf-page td, .pdf-page th { overflow-wrap: anywhere; }
       .pdf-card img { display: block; width: 100%; height: 150px; object-fit: contain; background: #faf6f0; border-radius: 8px; }
       .pdf-grid-6 .pdf-card img { height: 105px; }
       .guide-print-card {
@@ -542,7 +549,7 @@
                       <input type="checkbox" id="brandShowFb" /> Tampilkan di Katalog
                     </label>
                   </div>
-                  <input type="text" id="brandFb" placeholder="Nama halaman atau https://facebook.com/..." />
+                  <input type="text" id="brandFb" placeholder="@namahalaman atau https://facebook.com/..." />
                 </div>
 
                 <!-- TikTok -->
@@ -575,6 +582,7 @@
           </div>
         </div>
 
+        <p class="field-warning hidden" data-storage-warning role="status">Penyimpanan browser mungkin hampir penuh. Cadangkan data sebelum menambah banyak foto.</p>
         <div class="form-group" style="margin-top:12px;">
           <input type="text" id="prodSearch" placeholder="🔍 Cari nama kue atau kategori..." oninput="renderProducts()" />
         </div>
@@ -682,7 +690,8 @@
 
             <div class="card">
               <h3>💾 Backup &amp; Pindah Perangkat</h3>
-              <p style="font-size:12.5px;color:var(--muted);margin-top:0;">Simpan semua data produk, katalog, dan proposal ke file JSON.</p>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:0;">Cadangkan data usaha dan foto ke JSON. Harga lama yang perlu dikoreksi tetap tercatat. Kunci akses tetap di perangkat ini.</p>
+              <p class="field-warning hidden" id="storageWarning" data-storage-warning role="status">Penyimpanan browser mungkin hampir penuh. Unduh backup dan kurangi ukuran foto baru.</p>
               <div class="row">
                 <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ Export Backup JSON</button>
                 <label class="btn btn-soft btn-sm" style="margin:0;cursor:pointer;">
@@ -767,7 +776,8 @@
         </div>
         <div class="form-group">
           <label>Harga Jual (Rp)</label>
-          <input type="number" id="prodPrice" placeholder="145000" />
+          <input type="number" id="prodPrice" min="1" step="1" placeholder="145000" aria-describedby="prodPriceWarning" />
+          <small id="prodPriceWarning" class="field-warning hidden">Harga lama ini belum bisa dipesan. Isi harga dalam rupiah, minimal Rp 1, lalu simpan.</small>
         </div>
       </div>
 
@@ -790,6 +800,14 @@
         <textarea id="prodDesc" placeholder="Tulis keunggulan rasa, ukuran, bahan premium, dan daya tahan kue..."></textarea>
       </div>
 
+      <div class="ai-preview hidden" id="productAiPreview">
+        <strong>Pratinjau draf AI</strong>
+        <pre></pre>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyAiDraft('product')">Terapkan hasil AI</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearAiDraft('product')">Abaikan hasil AI</button>
+        </div>
+      </div>
       <button class="btn btn-primary btn-block" onclick="saveProduct()">💾 Simpan Produk</button>
     </div>
   </div>
@@ -936,6 +954,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="fillProposalTemplate()">📝 Pakai Template</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="generateProposalAI()">✨ Susun Bab dengan AI</button>
         </div>
+        <small class="field-warning" style="color:var(--muted);">AI hanya menerima jenis proposal. Nama penerima dan isi draf tetap di perangkat.</small>
         <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;">
           <input type="checkbox" id="propAttachPrices" checked /> Lampirkan Daftar Harga Produk
         </label>
@@ -943,6 +962,14 @@
 
       <div id="propSectionsEditor"></div>
       <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:14px;" onclick="addProposalSection()">+ Tambah Bab</button>
+      <div class="ai-preview hidden" id="proposalAiPreview">
+        <strong>Pratinjau draf AI</strong>
+        <pre></pre>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyAiDraft('proposal')">Terapkan hasil AI</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearAiDraft('proposal')">Abaikan hasil AI</button>
+        </div>
+      </div>
       <button class="btn btn-primary btn-block" onclick="saveProposal()">💾 Simpan Proposal</button>
     </div>
   </div>
@@ -1014,6 +1041,20 @@
       ['showInstagram', 'instagram'], ['showFacebook', 'facebook'], ['showTiktok', 'tiktok']
     ];
 
+    const PUBLIC_LINK_HOSTS = {
+      gofoodUrl: ['gofood.link', 'gofood.co.id', 'www.gofood.co.id', 'gofood.gojek.com'],
+      grabfoodUrl: ['food.grab.com', 'grab.onelink.me'],
+      shopeefoodUrl: ['shopee.co.id', 'www.shopee.co.id', 'shope.ee', 's.shopee.co.id'],
+      instagram: ['instagram.com', 'www.instagram.com'],
+      facebook: ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com'],
+      tiktok: ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com']
+    };
+    const SOCIAL_FIELDS = ['instagram', 'facebook', 'tiktok'];
+    const STORAGE_WARNING_BYTES = 3.5 * 1024 * 1024;
+    const PHOTO_TARGET_BYTES = 180 * 1024;
+    const AI_TIMEOUT_MS = 15000;
+    const SUPABASE_SIGN_IN_INTENT = 'bakery_studio_supabase_sign_in';
+
     const GUIDE_CHAPTERS = [
       {
         id: 'bab1',
@@ -1080,7 +1121,7 @@
         summary: 'Asisten AI bersifat opsional untuk menyiapkan draf deskripsi atau proposal.',
         steps: [
           '<strong>Kuota bonus:</strong> Buka <strong>Cloud & AI</strong> dan klik <strong>Aktifkan Kuota AI Bonus</strong>. Aktivasi dan jumlah kredit mengikuti respons server.',
-          '<strong>API key pribadi:</strong> Jika sudah memiliki kunci dari Google AI Studio, masukkan di <strong>Cloud & AI</strong> dan klik <strong>Simpan API Key</strong>. Studio akan memakai kunci itu sampai kamu menghapusnya.',
+          '<strong>API key pribadi:</strong> Untuk proposal, AI hanya menerima jenis penawaran. Untuk deskripsi, tinjau nama dan kategori produk sebelum mengirim. Jika sudah memiliki kunci dari Google AI Studio, masukkan di <strong>Cloud & AI</strong> dan klik <strong>Simpan API Key</strong>. Studio akan memakai kunci itu sampai kamu menghapusnya.',
           'Periksa batas penggunaan dan biaya di Google AI Studio. Baca dan sesuaikan draf AI sebelum membagikannya.'
         ],
         tip: 'Jangan kirim API key lewat chat. Deskripsi dan proposal tetap dapat dibuat dengan template bawaan.',
@@ -1109,7 +1150,7 @@
         steps: [
           '<strong>Export Backup:</strong> Buka menu <strong>☁️ Cloud & AI</strong> → pada kotak <em>Backup & Pindah Perangkat</em>, klik tombol <strong>⬇️ Export Backup JSON</strong>. File cadangan berformat <code>.json</code> akan otomatis terunduh ke perangkatmu.',
           'Simpan file cadangan di tempat pribadi. File dapat memuat penawaran dan kontak toko, tetapi kunci akses tidak ikut diekspor.',
-          '<strong>Restore / Pindah HP:</strong> Buka aplikasi di HP baru → masuk ke menu <strong>☁️ Cloud & AI</strong> → klik <strong>⬆️ Import JSON</strong> → pilih file <code>.json</code> sebelumnya. Unduh cadangan sebelum memulihkan, lalu klik <strong>Pulihkan Data</strong> dan konfirmasi penggantian data. Pengaturan akses di browser tujuan tetap dipakai.'
+          '<strong>Restore / Pindah HP:</strong> Buka aplikasi di HP baru → masuk ke menu <strong>☁️ Cloud & AI</strong> → klik <strong>⬆️ Import JSON</strong> → pilih file <code>.json</code> sebelumnya. Unduh cadangan sebelum memulihkan, lalu klik <strong>Pulihkan Data</strong> dan konfirmasi penggantian data. Pengaturan akses di browser tujuan tetap dipakai. Harga lama yang ditandai perlu diperbaiki sebelum dipakai memesan atau publikasi.'
         ],
         tip: 'Lakukan Export Backup JSON secara berkala (misalnya seminggu sekali) setelah menambahkan banyak foto produk baru.'
       }
@@ -1211,10 +1252,13 @@
     let previewShipKm = 0;
     let rawUploadImg = null;
     let processedImgData = null;
-    let activeCart = {};
+    let activeCart = Object.create(null);
     let currentPreviewCatId = null;
     let tempPropSections = [];
     let deferredPrompt = null;
+    const aiEditors = { modalProduct: 'product', modalProposal: 'proposal' };
+    const aiRequests = new Map();
+    const aiDrafts = new Map();
 
     function getDeviceId() {
       let id = localStorage.getItem('bakery_device_id');
@@ -1235,23 +1279,41 @@
         .substring(0, 48);
     }
 
-    function buildSocialUrl(platform, rawVal) {
-      const val = String(rawVal || '').trim();
-      if (!val) return '';
-      if (/^https?:\/\//i.test(val)) return val;
-      if (/^(www\.)?(instagram\.com|facebook\.com|fb\.com|tiktok\.com)/i.test(val)) return 'https://' + val;
-      const handle = val.replace(/^@+/, '');
-      if (platform === 'instagram') return `https://instagram.com/${handle}`;
-      if (platform === 'facebook') return `https://facebook.com/${handle}`;
-      if (platform === 'tiktok') return `https://www.tiktok.com/@${handle}`;
-      return val;
+    function normalizeWhatsApp(raw) {
+      const value = raw.trim();
+      if (!/^(?:\+|00)?[0-9\s().-]+$/.test(value)) return '';
+      let digits = value.replace(/\D/g, '');
+      if (value.startsWith('00')) digits = digits.slice(2);
+      else if (!value.startsWith('+') && digits.startsWith('0')) digits = '62' + digits.slice(1);
+      if (!/^[1-9]\d{7,14}$/.test(digits)) return '';
+      if (digits.startsWith('62') && !/^62[1-9]\d{6,11}$/.test(digits)) return '';
+      return digits;
     }
 
-    function buildDeliveryUrl(rawVal) {
-      const val = String(rawVal || '').trim();
-      if (!val) return '';
-      if (/^https?:\/\//i.test(val)) return val;
-      return 'https://' + val;
+    function containsAccessQuery(url) {
+      return [...url.searchParams.keys(), ...new URLSearchParams(url.hash.slice(1)).keys()]
+        .some(key => /^(api[-_]?key|key|token|(?:access|refresh|auth|id)[-_]?token|license(?:[-_]?key)?|password|secret|signature|sig)$/i.test(key));
+    }
+
+    function publicLink(field, raw) {
+      const value = raw.trim();
+      if (!value || /[\\\u0000-\u0020\u007f]/u.test(value)) return '';
+      if (SOCIAL_FIELDS.includes(field) && /^@[a-z0-9._-]+$/i.test(value)) {
+        return 'https://' + PUBLIC_LINK_HOSTS[field][1] + '/' + (field === 'tiktok' ? value : value.slice(1));
+      }
+      if (SOCIAL_FIELDS.includes(field) && /^[a-z0-9_-]+$/i.test(value)) {
+        return 'https://' + PUBLIC_LINK_HOSTS[field][1] + '/' + (field === 'tiktok' ? '@' : '') + value;
+      }
+      try {
+        const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : 'https://' + value);
+        if (url.protocol !== 'https:' || url.port || url.username || url.password ||
+            !PUBLIC_LINK_HOSTS[field].includes(url.hostname) || containsAccessQuery(url)) return '';
+        if (['shopee.co.id', 'www.shopee.co.id'].includes(url.hostname) &&
+            !/^\/universal-link\/now-food(?:\/|$)/.test(url.pathname)) return '';
+        return url.href;
+      } catch {
+        return '';
+      }
     }
 
     function loadState() {
@@ -1260,41 +1322,19 @@
         storageReadable = true;
         if (storedState === null) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(storedState);
-        if (!isRecord(parsed) || !isRecord(parsed.brand) || !Array.isArray(parsed.products)) {
-          throw new Error('Format penyimpanan');
-        }
-        const parsedBrand = parsed.brand;
-        const mergedBrand = {
-          ...DEFAULT_STATE.brand,
-          ...parsedBrand,
-          showGofood: typeof parsedBrand.showGofood === 'boolean' ? parsedBrand.showGofood : !!parsedBrand.gofoodUrl,
-          showGrabfood: typeof parsedBrand.showGrabfood === 'boolean' ? parsedBrand.showGrabfood : !!parsedBrand.grabfoodUrl,
-          showShopeefood: typeof parsedBrand.showShopeefood === 'boolean' ? parsedBrand.showShopeefood : !!parsedBrand.shopeefoodUrl,
-          showInstagram: typeof parsedBrand.showInstagram === 'boolean' ? parsedBrand.showInstagram : !!parsedBrand.instagram,
-          showFacebook: typeof parsedBrand.showFacebook === 'boolean' ? parsedBrand.showFacebook : !!parsedBrand.facebook,
-          showTiktok: typeof parsedBrand.showTiktok === 'boolean' ? parsedBrand.showTiktok : !!parsedBrand.tiktok
-        };
-        const mergedCatalogs = (parsed.catalogs || []).map(c => ({
-          slug: '',
-          layout: 'grid2',
-          perPage: 4,
-          enableCart: true,
-          publishedUrl: '',
-          ...c,
-          shipping: { ...DEFAULT_SHIPPING, ...(c.shipping || {}) }
-        }));
+        const data = readBackupData(parsed);
+        const settings = isRecord(parsed.settings) ? parsed.settings : {};
+        const readString = key => typeof settings[key] === 'string' ? settings[key] : '';
         return {
-          ...DEFAULT_STATE,
-          ...parsed,
-          categories: parsed.categories || DEFAULT_STATE.categories,
-          products: parsed.products || [],
-          proposals: parsed.proposals || [],
-          brand: mergedBrand,
-          catalogs: mergedCatalogs,
+          ...data,
           settings: {
-            ...DEFAULT_STATE.settings,
-            ...(parsed.settings || {}),
-            workerUrl: DEFAULT_WORKER_URL
+            workerUrl: DEFAULT_WORKER_URL,
+            sbUrl: readString('sbUrl'),
+            sbKey: readString('sbKey'),
+            geminiKey: readString('geminiKey'),
+            licenseKey: readString('licenseKey'),
+            licenseCredits: Number.isFinite(settings.licenseCredits) && settings.licenseCredits >= 0
+              ? settings.licenseCredits : null
           }
         };
       } catch {
@@ -1333,7 +1373,7 @@
         if (error.name === 'QuotaExceededError') {
           toast('Penyimpanan browser penuh. Data lama aman. Cadangkan data lalu kurangi jumlah atau ukuran foto.', 7500);
         } else {
-          toast('Data gagal disimpan. Gunakan Chrome atau Safari terbaru dan pastikan penyimpanan browser diizinkan.', 7500);
+          toast('Browser menolak penyimpanan. Periksa izin penyimpanan dan gunakan Chrome atau Safari terbaru. Data lama tidak ditimpa.', 7500);
         }
         return false;
       } finally {
@@ -1362,8 +1402,8 @@
       document.documentElement.style.setProperty('--primary', state.brand.color || '#c26d3a');
       document.getElementById('sideBrandName').textContent = state.brand.name;
       document.getElementById('mobBrandName').textContent = state.brand.name;
-      document.getElementById('sideLogo').src = state.brand.logo || './icon-192.png';
-      document.getElementById('mobLogo').src = state.brand.logo || './icon-192.png';
+      document.getElementById('sideLogo').src = safeImage(state.brand.logo, './icon-192.png');
+      document.getElementById('mobLogo').src = safeImage(state.brand.logo, './icon-192.png');
     }
 
     function toast(msg, duration = 3000) {
@@ -1376,6 +1416,14 @@
 
     function formatRp(n) {
       return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    }
+
+    function validProductPrice(price) {
+      return Number.isSafeInteger(price) && price > 0;
+    }
+
+    function productPriceText(product) {
+      return validProductPrice(product.price) ? formatRp(product.price) : 'Harga perlu diperbaiki';
     }
 
     function esc(str) {
@@ -1405,7 +1453,11 @@
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      const editor = aiEditors[id];
+      if (editor) clearAiDraft(editor);
+    }
     function openInstallGuide() { openModal('modalInstall'); }
 
     // =========================================================================
@@ -1468,7 +1520,7 @@
       const steps = [
         { done: state.brand.name !== 'Dapur Manis Artisan', label: '1. Lengkapi Profil Brand, Sosmed & Nomor WhatsApp Toko', tab: 'brand' },
         { done: state.products.length >= 1, label: '2. Upload Foto Produk Manual (Auto WebP)', tab: 'products' },
-        { done: state.catalogs.some(c => !!c.publishedUrl), label: '3. Publikasikan Link Katalog Online Nama Tokomu', tab: 'catalogs' },
+        { done: state.catalogs.some(c => publishedCatalogUrl(c.publishedUrl)), label: '3. Publikasikan Link Katalog Online Nama Tokomu', tab: 'catalogs' },
         { done: !!(state.settings.licenseKey || state.settings.geminiKey), label: '4. Atur akses AI jika diperlukan', tab: 'settings' }
       ];
       document.getElementById('onboardingList').innerHTML = steps.map(s => `
@@ -1550,7 +1602,7 @@
 
       let html = `
         <div class="pdf-page pdf-cover">
-          <img src="${esc(state.brand.logo)}" style="width:96px;height:96px;border-radius:18px;object-fit:cover;margin-bottom:16px;" />
+          <img src="${esc(safeImage(state.brand.logo, './icon-192.png'))}" style="width:96px;height:96px;border-radius:18px;object-fit:cover;margin-bottom:16px;" />
           <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#766458;">Cake &amp; Bakery Preneur Studio</div>
           <h1 style="font-size:30px;color:var(--primary);margin:10px 0;">Buku Panduan Penggunaan Aplikasi</h1>
           <p style="font-size:15px;color:#555;max-width:460px;line-height:1.6;">
@@ -1602,7 +1654,7 @@
     // BRAND PROFILE
     // =========================================================================
     function renderBrandForm() {
-      document.getElementById('brandLogoPreview').src = draftBrandLogo || state.brand.logo || './icon-192.png';
+      document.getElementById('brandLogoPreview').src = draftBrandLogo || safeImage(state.brand.logo, './icon-192.png');
       document.getElementById('brandName').value = state.brand.name || '';
       document.getElementById('brandTagline').value = state.brand.tagline || '';
       document.getElementById('brandColor').value = state.brand.color || '#c26d3a';
@@ -1646,22 +1698,41 @@
           const min = Math.min(img.width, img.height);
           ctx.drawImage(img, (img.width - min)/2, (img.height - min)/2, min, min, 0, 0, size, size);
           if (ev.target.files[0] !== file) return;
-          draftBrandLogo = canvas.toDataURL('image/webp', 0.85);
+          draftBrandLogo = encodePhoto(canvas, 0.85);
           document.getElementById('brandLogoPreview').src = draftBrandLogo;
           toast('Logo siap disimpan!');
         };
-        img.onerror = () => toast('File gambar tidak dapat dibuka. Pilih foto JPG, PNG, atau WebP.');
+        img.onerror = () => toast('Format foto tidak bisa dibuka di browser ini. Coba JPEG, PNG, atau WebP.');
         img.src = e.target.result;
       };
+      reader.onerror = () => toast('File foto gagal dibaca. Pilih ulang foto.');
       reader.readAsDataURL(file);
     }
 
     async function saveBrand() {
+      const waInput = document.getElementById('brandWa').value.trim();
+      const whatsapp = normalizeWhatsApp(waInput);
+      if (waInput && !whatsapp) return toast('Nomor WhatsApp tidak valid. Gunakan 08… untuk Indonesia atau +kode negara.');
+      const links = [
+        ['gofoodUrl', 'brandGofood', 'brandShowGofood', 'GoFood'],
+        ['grabfoodUrl', 'brandGrabfood', 'brandShowGrabfood', 'GrabFood'],
+        ['shopeefoodUrl', 'brandShopeefood', 'brandShowShopeefood', 'ShopeeFood'],
+        ['instagram', 'brandIg', 'brandShowIg', 'Instagram'],
+        ['facebook', 'brandFb', 'brandShowFb', 'Facebook'],
+        ['tiktok', 'brandTt', 'brandShowTt', 'TikTok']
+      ];
+      for (const [field, input, toggle, label] of links) {
+        const value = document.getElementById(input).value.trim();
+        const enabled = document.getElementById(toggle).checked;
+        if (value && !publicLink(field, value) && (enabled || value !== state.brand[field])) {
+          return toast('Isi tautan HTTPS resmi ' + label + ' atau kosongkan isian.', 6000);
+        }
+      }
       if (draftBrandLogo) state.brand.logo = draftBrandLogo;
       state.brand.name = document.getElementById('brandName').value.trim() || 'Toko Kue Saya';
       state.brand.tagline = document.getElementById('brandTagline').value.trim();
       state.brand.color = document.getElementById('brandColor').value;
-      state.brand.whatsapp = document.getElementById('brandWa').value.replace(/\D/g, '');
+      state.brand.whatsapp = whatsapp;
 
       state.brand.gofoodUrl = document.getElementById('brandGofood').value.trim();
       state.brand.showGofood = document.getElementById('brandShowGofood').checked;
@@ -1779,11 +1850,11 @@
 
       grid.innerHTML = filtered.map(p => `
         <div class="prod-card">
-          <div class="prod-img-wrap"><img src="${esc(p.image || './icon-512.png')}" alt="${esc(p.name)}" /></div>
+          <div class="prod-img-wrap"><img src="${esc(safeImage(p.image, './icon-512.png'))}" alt="${esc(p.name)}" /></div>
           <div class="prod-body">
             <div><span class="badge">${esc(p.category)}</span></div>
             <div class="prod-title">${esc(p.name)}</div>
-            <div class="prod-price">${formatRp(p.price)}</div>
+            <div class="prod-price">${productPriceText(p)}</div>
             <p class="prod-desc">${esc(p.desc)}</p>
             <div class="row">
               <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openProductModal(${esc(JSON.stringify(p.id))})">✏️ Edit</button>
@@ -1795,7 +1866,9 @@
     }
 
     function openProductModal(id = null) {
+      clearAiDraft('product');
       rawUploadImg = null;
+      document.getElementById('prodPriceWarning').classList.add('hidden');
       document.getElementById('imgCompressInfo').textContent = '';
       document.getElementById('prodImgFile').value = '';
       document.getElementById('prodFilter').value = 'none';
@@ -1808,10 +1881,11 @@
         document.getElementById('editProdId').value = p.id;
         document.getElementById('prodName').value = p.name;
         document.getElementById('prodPrice').value = p.price;
+        document.getElementById('prodPriceWarning').classList.toggle('hidden', validProductPrice(p.price));
         populateCategorySelect(p.category);
         document.getElementById('prodDesc').value = p.desc || '';
         processedImgData = p.image || './icon-512.png';
-        document.getElementById('prodImgPreview').src = processedImgData;
+        document.getElementById('prodImgPreview').src = safeImage(processedImgData, './icon-512.png');
       } else {
         document.getElementById('prodModalTitle').textContent = 'Tambah Produk Baru';
         document.getElementById('editProdId').value = '';
@@ -1820,7 +1894,7 @@
         populateCategorySelect();
         document.getElementById('prodDesc').value = '';
         processedImgData = './icon-512.png';
-        document.getElementById('prodImgPreview').src = processedImgData;
+        document.getElementById('prodImgPreview').src = safeImage(processedImgData, './icon-512.png');
       }
       openModal('modalProduct');
     }
@@ -1837,10 +1911,21 @@
           rawUploadImg = { img, origKB };
           reprocessProductImage();
         };
-        img.onerror = () => toast('File gambar tidak dapat dibuka. Pilih foto JPG, PNG, atau WebP.');
+        img.onerror = () => toast('Format foto tidak bisa dibuka di browser ini. Coba JPEG, PNG, atau WebP.');
         img.src = e.target.result;
       };
+      reader.onerror = () => toast('File foto gagal dibaca. Pilih ulang foto.');
       reader.readAsDataURL(file);
+    }
+
+    function encodePhoto(canvas, quality) {
+      let data = canvas.toDataURL('image/webp', quality);
+      for (const reducedQuality of [0.7, 0.6, 0.5]) {
+        if (!data.startsWith('data:image/webp;')) break;
+        if (data.length * 0.75 <= PHOTO_TARGET_BYTES || reducedQuality >= quality) break;
+        data = canvas.toDataURL('image/webp', reducedQuality);
+      }
+      return data;
     }
 
     function reprocessProductImage() {
@@ -1870,10 +1955,11 @@
         ctx.fillText(state.brand.name + '  ', size - 14, size - 17);
       }
 
-      processedImgData = canvas.toDataURL('image/webp', 0.8);
-      document.getElementById('prodImgPreview').src = processedImgData;
+      processedImgData = encodePhoto(canvas, 0.8);
+      document.getElementById('prodImgPreview').src = safeImage(processedImgData, './icon-512.png');
       const newKB = Math.round((processedImgData.length * 3 / 4) / 1024);
-      document.getElementById('imgCompressInfo').textContent = `Dikompres WebP: ${origKB} KB → ${newKB} KB`;
+      const format = processedImgData.startsWith('data:image/webp;') ? 'WebP' : 'PNG';
+      document.getElementById('imgCompressInfo').textContent = `Dikompres ${format}: ${origKB} KB → ${newKB} KB`;
     }
 
     function fillTemplateDesc() {
@@ -1883,25 +1969,20 @@
       toast('Template deskripsi diterapkan.');
     }
 
-    async function generateDescAI() {
+    function generateDescAI() {
       const name = document.getElementById('prodName').value.trim();
       if (!name) return toast('Isi nama produk terlebih dahulu.');
-      const cat = document.getElementById('prodCategory').value;
-      const prompt = `Buat deskripsi produk bakery singkat (2-3 kalimat) yang menggugah selera dalam bahasa Indonesia untuk "${name}" kategori "${cat}" milik toko "${state.brand.name}". Tanpa tanda bintang markdown.`;
-      try {
-        toast('Sedang merangkai deskripsi dengan AI...');
-        const txt = await callAI(prompt);
-        document.getElementById('prodDesc').value = txt.trim();
-        toast('Deskripsi AI berhasil dibuat!');
-      } catch (err) {
-        toast(err.message);
-      }
+      if (!(state.settings.licenseKey || state.settings.geminiKey)) return showAiAccessMessage();
+      if (!confirm('Nama produk dan kategori akan dikirim ke layanan AI. Hapus data pribadi dari kedua isian sebelum melanjutkan. Lanjutkan?')) return;
+      const category = document.getElementById('prodCategory').value;
+      const prompt = `Tulis deskripsi produk bakery singkat berbahasa Indonesia untuk "${name}" dalam kategori "${category}".`;
+      return prepareAiDraft('product', prompt, text => ({ value: text, preview: text }));
     }
 
     async function saveProduct() {
       const name = document.getElementById('prodName').value.trim();
       const price = Number(document.getElementById('prodPrice').value);
-      if (!name || !Number.isFinite(price) || price <= 0) return toast('Isi nama produk dan harga lebih dari Rp 0.');
+      if (!name || !validProductPrice(price)) return toast('Isi nama produk dan harga lebih dari Rp 0 dalam rupiah utuh.');
 
       const id = document.getElementById('editProdId').value || ('p' + Date.now());
       const obj = {
@@ -1961,7 +2042,7 @@
             </div>
           ` : ''}
           <div class="row">
-            <button class="btn btn-success btn-sm" onclick="publishCatalogOnline(${esc(JSON.stringify(c.id))}, this)">🚀 ${c.publishedUrl ? 'Update Link' : 'Publikasikan Link'}</button>
+            <button class="btn btn-success btn-sm" onclick="publishCatalogOnline(${esc(JSON.stringify(c.id))}, this)">🚀 ${publishedCatalogUrl(c.publishedUrl) ? 'Update Link' : 'Publikasikan Link'}</button>
             ${publishedCatalogUrl(c.publishedUrl) ? `<button class="btn btn-outline btn-sm" onclick="copyPublishedUrl(${esc(JSON.stringify(c.id))})">🔗 Salin Link</button>` : ''}
             <button class="btn btn-primary btn-sm" onclick="openCatalogPreview(${esc(JSON.stringify(c.id))})">👁️ Preview</button>
             <button class="btn btn-soft btn-sm" onclick="printCatalogPDF(${esc(JSON.stringify(c.id))})">📄 PDF A4</button>
@@ -2009,7 +2090,7 @@
       picker.innerHTML = state.products.map(p => `
         <label style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border);margin:0;font-weight:500;">
           <input type="checkbox" class="cat-prod-cb" value="${esc(p.id)}" ${selectedIds.includes(p.id) ? 'checked' : ''} />
-          <span><strong>[${esc(p.category)}]</strong> ${esc(p.name)} — ${formatRp(p.price)}</span>
+          <span><strong>[${esc(p.category)}]</strong> ${esc(p.name)} — ${productPriceText(p)}</span>
         </label>
       `).join('') || '<div style="font-size:12px;color:var(--muted);">Belum ada produk di Bank Produk.</div>';
 
@@ -2036,15 +2117,16 @@
         enableCart: document.getElementById('catEnableCart').checked,
         shipping: {
           enabled: document.getElementById('catEnableShipping').checked,
-          motorPerKm: Math.max(0, Number(document.getElementById('shipMotorPerKm').value) || 0),
-          motorMin: Math.max(0, Number(document.getElementById('shipMotorMin').value) || 0),
-          mobilPerKm: Math.max(0, Number(document.getElementById('shipMobilPerKm').value) || 0),
-          mobilMin: Math.max(0, Number(document.getElementById('shipMobilMin').value) || 0)
+          motorPerKm: Number(document.getElementById('shipMotorPerKm').value) || 0,
+          motorMin: Number(document.getElementById('shipMotorMin').value) || 0,
+          mobilPerKm: Number(document.getElementById('shipMobilPerKm').value) || 0,
+          mobilMin: Number(document.getElementById('shipMobilMin').value) || 0
         },
         publishedUrl: prev?.slug === rawSlug ? prev.publishedUrl || '' : '',
         productIds
       };
 
+      if (!validShipping(obj.shipping)) return toast('Isi tarif dan minimum ongkir dengan angka nol atau lebih.');
       const idx = state.catalogs.findIndex(x => x.id === id);
       if (idx >= 0) state.catalogs[idx] = obj;
       else state.catalogs.unshift(obj);
@@ -2075,6 +2157,13 @@
         .filter(Boolean);
 
       if (!items.length) return toast('Katalog belum memiliki produk.');
+      if (items.some(item => !validProductPrice(item.price))) {
+        return toast('Perbaiki harga produk di Bank Produk sebelum mempublikasikan katalog.', 6500);
+      }
+      if (!validShipping(cat.shipping)) return toast('Perbaiki tarif ongkir yang tidak valid di Multi-Katalog.');
+      if (state.brand.whatsapp && !normalizeWhatsApp(state.brand.whatsapp)) {
+        return toast('Perbaiki nomor WhatsApp di Profil Brand sebelum mempublikasikan katalog.');
+      }
       if (state.catalogs.some(other => other.id !== id &&
           (other.slug === slug || publishedCatalogUrl(other.publishedUrl) === CATALOG_BASE_URL + '/' + slug))) {
         return toast('Nama link ini sudah digunakan oleh katalog lain di perangkat ini.');
@@ -2087,8 +2176,12 @@
       try {
         const brand = readFields(state.brand, DEFAULT_STATE.brand);
         brand.logo = safeImage(brand.logo, DEFAULT_STATE.brand.logo);
+        brand.whatsapp = normalizeWhatsApp(brand.whatsapp);
         for (const [enabled, field] of PUBLIC_BRAND_LINKS) {
-          if (!brand[enabled]) brand[field] = '';
+          const url = brand[enabled] ? publicLink(field, brand[field]) : '';
+          const legacyHandle = SOCIAL_FIELDS.includes(field) && /^@?[a-z0-9_-]+$/i.test(brand[field]);
+          brand[field] = url && legacyHandle ? brand[field] : url;
+          brand[enabled] = Boolean(url);
         }
         const payload = {
           brand,
@@ -2117,7 +2210,7 @@
         if (res.status === 413) return toast('Katalog terlalu besar. Kurangi jumlah atau ukuran foto dan coba lagi.');
         if (res.status === 429) return toast('Batas publikasi tercapai. Coba lagi nanti.');
         const data = await res.json();
-        if (!res.ok) return toast(data.error || 'Gagal mempublikasikan katalog.');
+        if (!res.ok) return toast(res.status === 409 ? 'Nama link sudah digunakan.' : 'Gagal mempublikasikan katalog.');
         const url = publishedCatalogUrl(data.url);
         if (data.slug !== slug || !url || new URL(url).pathname.replace(/\/$/, '') !== '/' + slug) {
           return toast('Server tidak mengembalikan link katalog yang valid.');
@@ -2155,7 +2248,7 @@
     // =========================================================================
     function openCatalogPreview(id) {
       currentPreviewCatId = id;
-      activeCart = {};
+      activeCart = Object.create(null);
       previewCatFilter = 'Semua';
       previewShipMethod = 'pickup';
       previewShipKm = 0;
@@ -2165,13 +2258,15 @@
       openModal('modalCatalogPreview');
     }
 
+    function validShipping(ship) {
+      return !ship.enabled || ['motorMin', 'motorPerKm', 'mobilMin', 'mobilPerKm']
+        .every(field => Number.isFinite(ship[field]) && ship[field] >= 0);
+    }
+
     function calcShippingFee(ship, method, km) {
-      if (!ship || !ship.enabled || method === 'pickup') return 0;
+      if (!ship?.enabled || !validShipping(ship) || !['motor', 'mobil'].includes(method)) return 0;
       const dist = Math.max(0, Number(km) || 0);
-      if (dist <= 0) return method === 'motor' ? (ship.motorMin || 0) : (ship.mobilMin || 0);
-      if (method === 'motor') return Math.max(ship.motorMin || 0, Math.ceil(dist * (ship.motorPerKm || 0)));
-      if (method === 'mobil') return Math.max(ship.mobilMin || 0, Math.ceil(dist * (ship.mobilPerKm || 0)));
-      return 0;
+      return Math.max(Math.ceil(ship[method + 'Min']), Math.ceil(dist * ship[method + 'PerKm']));
     }
 
     function renderCatalogPreviewBody() {
@@ -2181,35 +2276,29 @@
 
       const allItems = cat.productIds.map(pid => state.products.find(p => p.id === pid)).filter(Boolean);
       const presentCats = [...new Set(allItems.map(p => p.category))];
-      const wa = state.brand.whatsapp.replace(/\D/g, '');
+      const wa = normalizeWhatsApp(state.brand.whatsapp);
       const waConsultUrl = `https://wa.me/${wa}?text=${encodeURIComponent('Halo ' + state.brand.name + ', saya ingin konsultasi / tanya seputar menu di ' + cat.title + '.')}`;
       const layout = cat.layout || 'grid2';
 
-      const ojolLinks = [];
-      if (state.brand.showGofood && state.brand.gofoodUrl) {
-        ojolLinks.push(`<a class="ojol-pill ojol-gofood" href="${esc(buildDeliveryUrl(state.brand.gofoodUrl))}" target="_blank" rel="noopener">🛵 GoFood</a>`);
-      }
-      if (state.brand.showGrabfood && state.brand.grabfoodUrl) {
-        ojolLinks.push(`<a class="ojol-pill ojol-grabfood" href="${esc(buildDeliveryUrl(state.brand.grabfoodUrl))}" target="_blank" rel="noopener">🛵 GrabFood</a>`);
-      }
-      if (state.brand.showShopeefood && state.brand.shopeefoodUrl) {
-        ojolLinks.push(`<a class="ojol-pill ojol-shopeefood" href="${esc(buildDeliveryUrl(state.brand.shopeefoodUrl))}" target="_blank" rel="noopener">🛵 ShopeeFood</a>`);
-      }
-
-      const sosmedLinks = [];
-      if (state.brand.showInstagram && state.brand.instagram) {
-        sosmedLinks.push(`<a class="sosmed-pill" href="${esc(buildSocialUrl('instagram', state.brand.instagram))}" target="_blank" rel="noopener">📸 Instagram</a>`);
-      }
-      if (state.brand.showFacebook && state.brand.facebook) {
-        sosmedLinks.push(`<a class="sosmed-pill" href="${esc(buildSocialUrl('facebook', state.brand.facebook))}" target="_blank" rel="noopener">📘 Facebook</a>`);
-      }
-      if (state.brand.showTiktok && state.brand.tiktok) {
-        sosmedLinks.push(`<a class="sosmed-pill" href="${esc(buildSocialUrl('tiktok', state.brand.tiktok))}" target="_blank" rel="noopener">🎵 TikTok</a>`);
-      }
+      const publicLinks = PUBLIC_BRAND_LINKS.flatMap(([enabled, field]) => {
+        const url = state.brand[enabled] ? publicLink(field, state.brand[field]) : '';
+        return url ? [[field, url]] : [];
+      });
+      const renderLinks = (type, labels) => publicLinks
+        .filter(([field]) => Object.hasOwn(labels, field))
+        .map(([field, url]) =>
+          `<a class="${type} ${type === 'ojol-pill' ? 'ojol-' + field.replace('Url', '') : ''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${labels[field]}</a>`
+        );
+      const ojolLinks = renderLinks('ojol-pill', {
+        gofoodUrl: '🛵 GoFood', grabfoodUrl: '🛵 GrabFood', shopeefoodUrl: '🛵 ShopeeFood'
+      });
+      const sosmedLinks = renderLinks('sosmed-pill', {
+        instagram: '📸 Instagram', facebook: '📘 Facebook', tiktok: '🎵 TikTok'
+      });
 
       let html = `
         <div style="text-align:center;padding:16px;background:var(--soft);border-radius:14px;margin-bottom:14px;">
-          <img src="${esc(state.brand.logo)}" style="width:60px;height:60px;border-radius:14px;object-fit:cover;margin-bottom:6px;" />
+          <img src="${esc(safeImage(state.brand.logo, './icon-192.png'))}" style="width:60px;height:60px;border-radius:14px;object-fit:cover;margin-bottom:6px;" />
           <h2 style="margin:0;color:var(--primary);font-size:20px;">${esc(state.brand.name)}</h2>
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">${esc(cat.subtitle || state.brand.tagline)}</div>
           <div class="row" style="justify-content:center;gap:8px;">
@@ -2236,7 +2325,9 @@
         group.forEach(p => {
           const qty = activeCart[p.id] || 0;
           const directMsg = encodeURIComponent(`Halo ${state.brand.name}, saya ingin memesan *${p.name}* (${formatRp(p.price)}).`);
-          const actionBtn = cat.enableCart
+          const actionBtn = !validProductPrice(p.price)
+            ? '<span class="field-warning">Belum dapat dipesan</span>'
+            : cat.enableCart
             ? (qty === 0
                 ? `<button class="btn btn-primary btn-sm btn-block" onclick="updateCart(${esc(JSON.stringify(p.id))}, 1)">+ Keranjang</button>`
                 : `<div class="row between" style="width:100%;"><button class="btn btn-outline btn-sm" onclick="updateCart(${esc(JSON.stringify(p.id))}, -1)">−</button><strong>${qty}</strong><button class="btn btn-primary btn-sm" onclick="updateCart(${esc(JSON.stringify(p.id))}, 1)">+</button></div>`)
@@ -2245,10 +2336,10 @@
           if (layout === 'list') {
             html += `
               <div class="prod-list-row">
-                <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+                <img src="${esc(safeImage(p.image, './icon-512.png'))}" alt="${esc(p.name)}" />
                 <div style="flex:1;min-width:0;">
                   <div class="prod-title" style="margin:0;">${esc(p.name)}</div>
-                  <div class="prod-price" style="margin:2px 0;">${formatRp(p.price)}</div>
+                  <div class="prod-price" style="margin:2px 0;">${productPriceText(p)}</div>
                   <div style="font-size:11.5px;color:var(--muted);">${esc(p.desc)}</div>
                 </div>
                 <div style="width:96px;flex-shrink:0;">${actionBtn}</div>
@@ -2257,10 +2348,10 @@
           } else {
             html += `
               <div class="prod-card">
-                <div class="prod-img-wrap"><img src="${esc(p.image)}" alt="${esc(p.name)}" /></div>
+                <div class="prod-img-wrap"><img src="${esc(safeImage(p.image, './icon-512.png'))}" alt="${esc(p.name)}" /></div>
                 <div class="prod-body">
                   <div class="prod-title">${esc(p.name)}</div>
-                  <div class="prod-price">${formatRp(p.price)}</div>
+                  <div class="prod-price">${productPriceText(p)}</div>
                   <p class="prod-desc">${esc(p.desc)}</p>
                   ${actionBtn}
                 </div>
@@ -2272,7 +2363,8 @@
       });
 
       if (cat.enableCart) {
-        const cartEntries = Object.entries(activeCart).filter(([, q]) => q > 0);
+        const validIds = new Set(allItems.filter(product => validProductPrice(product.price)).map(product => product.id));
+        const cartEntries = Object.entries(activeCart).filter(([id, qty]) => qty > 0 && validIds.has(id));
         const totalQty = cartEntries.reduce((s, [, q]) => s + q, 0);
         const subtotalRp = cartEntries.reduce((s, [pid, q]) => {
           const p = state.products.find(x => x.id === pid);
@@ -2346,6 +2438,9 @@
     }
 
     function updateCart(pid, delta) {
+      const catalog = state.catalogs.find(item => item.id === currentPreviewCatId);
+      const product = state.products.find(item => item.id === pid);
+      if (!catalog?.enableCart || !catalog.productIds.includes(pid) || !validProductPrice(product?.price)) return;
       activeCart[pid] = Math.max(0, (activeCart[pid] || 0) + delta);
       if (activeCart[pid] === 0) delete activeCart[pid];
       renderCatalogPreviewBody();
@@ -2353,11 +2448,16 @@
 
     function checkoutCartWA() {
       const cat = state.catalogs.find(x => x.id === currentPreviewCatId);
+      if (!cat?.enableCart) return;
+      const entries = Object.entries(activeCart).filter(([, quantity]) => quantity > 0);
+      if (!entries.length || entries.some(([id]) =>
+        !cat.productIds.includes(id) || !validProductPrice(state.products.find(product => product.id === id)?.price)
+      )) return toast('Periksa produk dan harga di keranjang sebelum memesan.');
       const buyer = previewBuyerName.trim() || 'Pelanggan';
       const note = previewBuyerNote.trim() || '-';
       let lines = [`Halo *${state.brand.name}*, saya ingin memesan dari *${cat.title}*:`, ''];
       let subtotal = 0;
-      Object.entries(activeCart).forEach(([pid, q], i) => {
+      entries.forEach(([pid, q], i) => {
         const p = state.products.find(x => x.id === pid);
         if (!p || q <= 0) return;
         const sub = p.price * q;
@@ -2367,6 +2467,8 @@
 
       const ship = cat.shipping || DEFAULT_SHIPPING;
       const ongkir = calcShippingFee(ship, previewShipMethod, previewShipKm);
+      if (previewShipMethod !== 'pickup' && !validShipping(ship)) return toast('Perbaiki tarif ongkir sebelum memesan.');
+      if (!Number.isSafeInteger(subtotal + ongkir)) return toast('Total pesanan di luar batas. Periksa harga dan jumlah.');
       if (ship.enabled && previewShipMethod !== 'pickup' && previewShipKm <= 0) {
         return toast('Isi estimasi jarak pengiriman sebelum melanjutkan.');
       }
@@ -2380,7 +2482,7 @@
       if (ship.enabled) lines.push(`Pengiriman: ${methodLabel} = ${formatRp(ongkir)}`);
       lines.push(`*Total Estimasi: ${formatRp(subtotal + ongkir)}*`, `Nama: ${buyer}`, `Catatan/Alamat: ${note}`);
 
-      const wa = state.brand.whatsapp.replace(/\D/g, '');
+      const wa = normalizeWhatsApp(state.brand.whatsapp);
       if (!wa) return toast('Isi nomor WhatsApp toko di Profil Brand.');
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
     }
@@ -2402,7 +2504,7 @@
 
       let html = `
         <div class="pdf-page pdf-cover">
-          <img src="${esc(state.brand.logo)}" style="width:110px;height:110px;border-radius:20px;object-fit:cover;margin-bottom:18px;" />
+          <img src="${esc(safeImage(state.brand.logo, './icon-192.png'))}" style="width:110px;height:110px;border-radius:20px;object-fit:cover;margin-bottom:18px;" />
           <div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#766458;">${esc(state.brand.name)}</div>
           <h1 style="font-size:34px;color:var(--primary);margin:10px 0;">${esc(cat.title)}</h1>
           <p style="font-size:16px;color:#555;max-width:440px;">${esc(cat.subtitle || state.brand.tagline)}</p>
@@ -2423,10 +2525,10 @@
               <div class="${perPage === 6 ? 'pdf-grid-6' : 'pdf-grid-4'}">
                 ${group.map(p => `
                   <div class="pdf-card">
-                    <img src="${esc(p.image)}" />
+                    <img src="${esc(safeImage(p.image, './icon-512.png'))}" />
                     <div style="font-size:11px;color:#888;margin-top:6px;">${esc(p.category)}</div>
                     <div style="font-weight:700;font-size:14px;margin:2px 0;">${esc(p.name)}</div>
-                    <div style="font-weight:800;color:var(--primary);font-size:14px;margin-bottom:4px;">${formatRp(p.price)}</div>
+                    <div style="font-weight:800;color:var(--primary);font-size:14px;margin-bottom:4px;">${productPriceText(p)}</div>
                     <div style="font-size:11.5px;color:#555;">${esc(p.desc)}</div>
                   </div>
                 `).join('')}
@@ -2479,6 +2581,7 @@
     }
 
     function openProposalModal(id = null) {
+      clearAiDraft('proposal');
       const ex = id ? state.proposals.find(x => x.id === id) : null;
       document.getElementById('propModalTitle').textContent = ex ? 'Edit Proposal' : 'Buat Proposal Bisnis';
       document.getElementById('editPropId').value = ex ? ex.id : '';
@@ -2554,24 +2657,20 @@
       toast('Template proposal diterapkan!');
     }
 
-    async function generateProposalAI() {
-      const title = document.getElementById('propTitle').value.trim() || 'Penawaran Produk Bakery';
-      const client = document.getElementById('propClient').value.trim() || 'Calon Mitra';
-      const type = document.getElementById('propType').value;
-      const prompt = `Buatkan 3 bab proposal bisnis singkat profesional dalam format JSON murni array [{"title":"...","body":"..."}] untuk usaha bakery "${state.brand.name}" berjudul "${title}" kepada "${client}" jenis "${type}". Jangan pakai markdown fence.`;
-      try {
-        toast('AI sedang menyusun bab proposal...');
-        const raw = await callAI(prompt);
-        const clean = raw.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(clean);
-        if (Array.isArray(parsed) && parsed.length && parsed.every(isProposalSection)) {
-          tempPropSections = parsed;
-          renderPropSectionsEditor();
-          toast('Bab proposal berhasil disusun AI!');
+    function generateProposalAI() {
+      if (!(state.settings.licenseKey || state.settings.geminiKey)) return showAiAccessMessage();
+      const selectedType = document.getElementById('propType').selectedOptions[0]?.textContent || 'Penawaran bakery';
+      const prompt = `Tulis contoh 3 bab proposal bisnis untuk jenis "${selectedType}". Gunakan bahasa Indonesia dan isian umum untuk nama pihak. Jawab dengan array JSON [{ "title": "...", "body": "..." }].`;
+      return prepareAiDraft('proposal', prompt, text => {
+        const sections = JSON.parse(text.replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, ''));
+        if (!Array.isArray(sections) || !sections.length || sections.length > 20 || !sections.every(isProposalSection)) {
+          throw new Error('Format draf');
         }
-      } catch (err) {
-        toast(err.message);
-      }
+        return {
+          value: sections.map(({ title, body }) => ({ title, body })),
+          preview: sections.map(({ title, body }) => title + '\n' + body).join('\n\n')
+        };
+      });
     }
 
     async function saveProposal() {
@@ -2610,7 +2709,7 @@
           <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
             <thead><tr style="background:#faf6f0;"><th style="border:1px solid #ddd;padding:6px;text-align:left;">Produk</th><th style="border:1px solid #ddd;padding:6px;text-align:left;">Kategori</th><th style="border:1px solid #ddd;padding:6px;text-align:right;">Harga</th></tr></thead>
             <tbody>
-              ${state.products.map(p => `<tr><td style="border:1px solid #ddd;padding:6px;">${esc(p.name)}</td><td style="border:1px solid #ddd;padding:6px;">${esc(p.category)}</td><td style="border:1px solid #ddd;padding:6px;text-align:right;">${formatRp(p.price)}</td></tr>`).join('')}
+              ${state.products.map(p => `<tr><td style="border:1px solid #ddd;padding:6px;">${esc(p.name)}</td><td style="border:1px solid #ddd;padding:6px;">${esc(p.category)}</td><td style="border:1px solid #ddd;padding:6px;text-align:right;">${productPriceText(p)}</td></tr>`).join('')}
             </tbody>
           </table>
         `;
@@ -2620,7 +2719,7 @@
         <div class="pdf-page">
           <div>
             <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--primary);padding-bottom:12px;margin-bottom:18px;">
-              <img src="${esc(state.brand.logo)}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;" />
+              <img src="${esc(safeImage(state.brand.logo, './icon-192.png'))}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;" />
               <div>
                 <h2 style="margin:0;color:var(--primary);">${esc(state.brand.name)}</h2>
                 <div style="font-size:12px;color:#666;">${esc(state.brand.address)} • WA: +${esc(state.brand.whatsapp)}</div>
@@ -2652,6 +2751,10 @@
     // AI AUTO-KLAIM (100 KREDIT / DEVICE), BYOK & SUPABASE OAUTH
     // =========================================================================
     function renderSettingsForm() {
+      const nearingCapacity = new Blob([storedState || '']).size >= STORAGE_WARNING_BYTES;
+      document.querySelectorAll('[data-storage-warning]').forEach(element => {
+        element.classList.toggle('hidden', !nearingCapacity);
+      });
       document.getElementById('sbUrlInput').value = state.settings.sbUrl || '';
       document.getElementById('sbKeyInput').value = state.settings.sbKey || '';
       document.getElementById('geminiKeyInput').value = state.settings.geminiKey || '';
@@ -2690,7 +2793,7 @@
         const data = await res.json();
 
         if (!res.ok) {
-          toast(data.error || 'Gagal mengaktifkan kuota AI.');
+          toast('Kuota AI belum dapat diaktifkan. Coba lagi nanti.');
           btn.disabled = false;
           btn.textContent = '⚡ Aktifkan Kuota AI Bonus';
           return;
@@ -2699,13 +2802,13 @@
         state.settings.workerUrl = DEFAULT_WORKER_URL;
         if (typeof data.licenseKey !== 'string' || !data.licenseKey) throw new Error('Respons lisensi tidak valid');
         state.settings.licenseKey = data.licenseKey;
-        state.settings.licenseCredits = data.credits;
+        state.settings.licenseCredits = Number.isFinite(data.credits) && data.credits >= 0 ? data.credits : null;
         if (!await saveState()) {
           btn.disabled = false;
           btn.textContent = '⚡ Aktifkan Kuota AI Bonus';
           return;
         }
-        toast(data.message || 'Server mengaktifkan kuota AI bonus untuk perangkat ini.');
+        toast('Server mengaktifkan kuota AI bonus untuk perangkat ini.');
       } catch {
         toast('Gagal terhubung ke server AI. Cek koneksi internet.');
         btn.disabled = false;
@@ -2728,7 +2831,23 @@
     }
 
     function loginSupabaseOAuth() {
-      window.location.href = `${DEFAULT_WORKER_URL}/auth/supabase`;
+      try {
+        sessionStorage.setItem(SUPABASE_SIGN_IN_INTENT, String(Date.now()));
+        window.location.href = `${DEFAULT_WORKER_URL}/auth/supabase`;
+      } catch {
+        toast('Browser menolak penyimpanan sesi. Hubungkan Supabase secara manual.');
+      }
+    }
+
+    function consumeSupabaseSignInIntent() {
+      try {
+        const started = Number(sessionStorage.getItem(SUPABASE_SIGN_IN_INTENT));
+        sessionStorage.removeItem(SUPABASE_SIGN_IN_INTENT);
+        const elapsed = Date.now() - started;
+        return started > 0 && elapsed >= 0 && elapsed < 15 * 60 * 1000;
+      } catch {
+        return false;
+      }
     }
 
     function isSupabasePublicConfig(url, key) {
@@ -2771,36 +2890,93 @@
       }
     }
 
-    async function callAI(promptText) {
-      const { licenseKey, geminiKey } = state.settings;
+    function showAiAccessMessage() {
+      toast('Aktifkan Kuota AI Bonus atau masukkan API Key sendiri. Kamu tetap bisa memakai template dan input manual.');
+    }
 
-      if (geminiKey) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error('API Key Gemini pribadimu tidak valid atau kuota habis.');
-        return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    function clearAiDraft(editor) {
+      aiRequests.get(editor)?.abort();
+      aiRequests.delete(editor);
+      aiDrafts.delete(editor);
+      const panel = document.getElementById(editor + 'AiPreview');
+      panel.classList.add('hidden');
+      panel.querySelector('pre').textContent = '';
+    }
+
+    function applyAiDraft(editor) {
+      const draft = aiDrafts.get(editor);
+      if (!draft || !confirm('Ganti isi editor dengan draf AI ini?')) return;
+      if (editor === 'product') {
+        document.getElementById('prodDesc').value = draft;
+      } else {
+        tempPropSections = draft;
+        renderPropSectionsEditor();
       }
+      clearAiDraft(editor);
+    }
 
-      if (licenseKey) {
-        const res = await fetch(`${DEFAULT_WORKER_URL}/ai/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ licenseKey, prompt: promptText })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal memanggil AI.');
-        if (Number.isFinite(data.remainingCredits) && state.settings.licenseKey === licenseKey) {
-          state.settings.licenseCredits = data.remainingCredits;
-          await saveState();
+    async function prepareAiDraft(editor, prompt, parse) {
+      clearAiDraft(editor);
+      const controller = new AbortController();
+      aiRequests.set(editor, controller);
+      let timedOut = false;
+      const timeout = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, AI_TIMEOUT_MS);
+      toast('AI sedang menyiapkan draf. Kamu bisa tetap menyunting.');
+      try {
+        const text = await callAI(prompt, controller.signal);
+        if (aiRequests.get(editor) !== controller || controller.signal.aborted) return;
+        const { value, preview } = parse(text);
+        aiDrafts.set(editor, value);
+        const panel = document.getElementById(editor + 'AiPreview');
+        panel.querySelector('pre').textContent = preview;
+        panel.classList.remove('hidden');
+        toast('Draf AI siap untuk ditinjau.');
+      } catch (error) {
+        if (aiRequests.get(editor) !== controller) return;
+        if (timedOut) {
+          toast('AI tidak merespons tepat waktu. Coba kembali atau gunakan template.', 6500);
+        } else if (error instanceof SyntaxError || error.message === 'Format draf') {
+          toast('AI mengembalikan draf dengan format tidak valid. Teks kamu tetap utuh.', 6500);
+        } else if (error.message === 'Draf kosong') {
+          toast('AI tidak mengembalikan draf. Kamu tetap bisa menyunting secara manual.', 6500);
+        } else {
+          toast('AI belum bisa digunakan. Periksa koneksi, akses dan kuota, atau gunakan template.', 6500);
         }
-        return data.text;
+      } finally {
+        clearTimeout(timeout);
+        if (aiRequests.get(editor) === controller) aiRequests.delete(editor);
       }
+    }
 
-      throw new Error('Aktifkan Kuota AI Bonus dulu di menu Cloud & AI (atau masukkan API Key sendiri).');
+    async function callAI(promptText, signal) {
+      const { licenseKey, geminiKey } = state.settings;
+      const baseHeaders = { 'Content-Type': 'application/json' };
+      const url = geminiKey
+        ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+        : DEFAULT_WORKER_URL + '/ai/generate';
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: geminiKey ? { ...baseHeaders, 'x-goog-api-key': geminiKey } : baseHeaders,
+        body: JSON.stringify(geminiKey
+          ? { contents: [{ parts: [{ text: promptText }] }] }
+          : { licenseKey, prompt: promptText }),
+        signal
+      });
+      if (!response.ok) throw new Error('AI gagal');
+      const data = await response.json();
+      if (signal.aborted) throw new Error('AI dibatalkan');
+
+      if (!geminiKey && Number.isFinite(data?.remainingCredits) && data.remainingCredits >= 0 &&
+          state.settings.licenseKey === licenseKey) {
+        state.settings.licenseCredits = data.remainingCredits;
+        await saveState();
+      }
+      const text = geminiKey ? data?.candidates?.[0]?.content?.parts?.[0]?.text : data?.text;
+      if (typeof text !== 'string' || !text.trim()) throw new Error('Draf kosong');
+      return text.trim();
     }
 
     // =========================================================================
@@ -2851,19 +3027,16 @@
         instagram: '', showInstagram: false, facebook: '', showFacebook: false, tiktok: '', showTiktok: false
       });
       if (!brand.name.trim()) throw new Error('Nama toko');
-      brand.logo = safeImage(brand.logo, DEFAULT_STATE.brand.logo);
       for (const [enabled, field] of PUBLIC_BRAND_LINKS) {
         if (!Object.hasOwn(data.brand, enabled)) brand[enabled] = Boolean(brand[field]);
       }
       const products = data.products.map(record => {
         const product = readFields(record, { id: '', name: '', price: 0, category: '', desc: '', image: '' });
-        if (!product.id || !product.name.trim() || typeof record.price !== 'number' || product.price < 0) {
+        if (!product.id || !product.name.trim() || typeof record.price !== 'number') {
           throw new Error('Format produk');
         }
-        product.image = safeImage(product.image, './icon-512.png');
         return product;
       });
-      const productIds = new Set(products.map(product => product.id));
       const categories = 'categories' in data ? data.categories : [...new Set(products.map(product => product.category).filter(Boolean))];
       if (!Array.isArray(categories) || !categories.every(category => typeof category === 'string' && category.trim())) {
         throw new Error('Format kategori');
@@ -2882,12 +3055,10 @@
           throw new Error('Format katalog');
         }
         const shipping = readFields(record.shipping ?? {}, DEFAULT_SHIPPING);
-        if (Object.values(shipping).some(value => typeof value === 'number' && value < 0)) throw new Error('Format ongkir');
         return {
           ...catalog,
-          publishedUrl: publishedCatalogUrl(catalog.publishedUrl),
           shipping,
-          productIds: [...new Set(record.productIds.filter(id => productIds.has(id)))]
+          productIds: [...new Set(record.productIds)]
         };
       });
       const proposals = proposalRows.map(record => {
@@ -2903,21 +3074,39 @@
       return { brand, categories: [...new Set(categories.length ? categories : DEFAULT_STATE.categories)], products, catalogs, proposals };
     }
 
+    function stripUrlCredentials(value) {
+      // Preserve inactive legacy links unless their URL contains credentials.
+      const text = value.trim();
+      try {
+        const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text);
+        return url.username || url.password || containsAccessQuery(url) ? '' : value;
+      } catch {
+        return value;
+      }
+    }
+
     function downloadBackup(prefix) {
       const raw = localStorage.getItem(STORAGE_KEY);
       const backup = { backupVersion: 1, ...readBackupData(raw === null ? DEFAULT_STATE : JSON.parse(raw)) };
+      for (const field of ['logo', ...PUBLIC_BRAND_LINKS.map(([, field]) => field)]) {
+        backup.brand[field] = stripUrlCredentials(backup.brand[field]);
+      }
+      backup.products.forEach(product => { product.image = stripUrlCredentials(product.image); });
+      backup.catalogs.forEach(catalog => { catalog.publishedUrl = stripUrlCredentials(catalog.publishedUrl); });
+      const needsCorrection = backup.products.some(product => !validProductPrice(product.price));
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${prefix}-bakery-studio-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `${prefix}${needsCorrection ? '-pemulihan' : ''}-bakery-studio-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      return needsCorrection;
     }
 
     function exportBackup() {
       try {
-        downloadBackup('backup');
-        toast('File backup JSON siap diunduh.');
+        const recovery = downloadBackup('backup');
+        toast(recovery ? 'Cadangan pemulihan siap. Harga asli tetap ada. Perbaiki harga di Bank Produk.' : 'File backup JSON siap diunduh.', 6500);
       } catch {
         toast('Cadangan gagal dibuat. Data di browser tetap tersimpan.');
       }
@@ -2957,9 +3146,14 @@
     async function restoreBackup() {
       const button = document.getElementById('confirmRestore');
       if (button.disabled || !pendingRestore || savePending) return;
-      if (restoreSnapshot !== storedState || localStorage.getItem(STORAGE_KEY) !== restoreSnapshot) {
+      try {
+        if (restoreSnapshot !== storedState || localStorage.getItem(STORAGE_KEY) !== restoreSnapshot) {
+          button.disabled = true;
+          return toast('Data berubah. Muat ulang halaman, lalu buat cadangan baru sebelum memulihkan.');
+        }
+      } catch {
         button.disabled = true;
-        return toast('Data berubah. Muat ulang halaman, lalu buat cadangan baru sebelum memulihkan.');
+        return toast('Browser menolak pembacaan cadangan. Pemulihan belum dijalankan.');
       }
       if (!confirm('Ganti data di browser ini dengan isi file cadangan?')) return;
       state = { ...pendingRestore, settings: state.settings };
@@ -2969,7 +3163,9 @@
       activeCatFilter = 'Semua';
       renderAll();
       closeModal('modalRestore');
-      toast('Data backup berhasil dipulihkan!');
+      toast(state.products.some(product => !validProductPrice(product.price))
+        ? 'Data backup berhasil dipulihkan! Perbaiki harga yang ditandai di Bank Produk.'
+        : 'Data backup berhasil dipulihkan!', 6500);
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -2978,14 +3174,16 @@
         const url = hash.get('sb_url') || '';
         const key = hash.get('sb_key') || '';
         history.replaceState(null, '', window.location.pathname);
-        if (isSupabasePublicConfig(url, key)) {
+        if (consumeSupabaseSignInIntent() && isSupabasePublicConfig(url, key) &&
+            confirm('Simpan konfigurasi publik untuk proyek ' + new URL(url).hostname + '?')) {
           state.settings.sbUrl = url;
           state.settings.sbKey = key;
           if (await saveState()) toast('Konfigurasi Supabase tersimpan. Data Studio tetap disimpan di browser.');
         } else {
-          toast('Supabase belum terhubung. Server tidak mengembalikan konfigurasi publik proyek.');
+          toast('Konfigurasi Supabase belum disimpan. Mulai koneksi dari menu Cloud & AI atau isi secara manual.');
         }
       } else if (hash.get('oauth_error')) {
+        consumeSupabaseSignInIntent();
         toast('Supabase belum terhubung. Coba lagi dari menu Cloud & AI.');
         history.replaceState(null, '', window.location.pathname);
       }
